@@ -1,0 +1,74 @@
+/*  This file is part of EmuFramework.
+
+	Imagine is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
+
+	Imagine is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with EmuFramework.  If not, see <http://www.gnu.org/licenses/> */
+
+#include "CPUAffinityView.hh"
+#include <emuframework/EmuApp.hh>
+import imagine;
+
+namespace EmuEx
+{
+
+CPUAffinityView::CPUAffinityView(ViewAttachParams attach, int cpuCount):
+	TableView{"处理器核心分配", attach, menuItems},
+	affinityModeItems
+	{
+		{"自动（优先使用高性能核心）", attach, {.id = CPUAffinityMode::Auto}},
+		{"任意核心（可能增加延迟）",            attach, {.id = CPUAffinityMode::Any}},
+		{"手动（使用上一菜单指定的核心）",                    attach, {.id = CPUAffinityMode::Manual}},
+	},
+	affinityMode
+	{
+		"处理器核心分配模式", attach,
+		MenuId{app().cpuAffinityMode.value()},
+		affinityModeItems,
+		{
+			.onSetDisplayString = [this](auto idx, Gfx::Text &t)
+			{
+				t.resetString(enumName(CPUAffinityMode(affinityModeItems[idx].id.val)));
+				return true;
+			},
+			.defaultItemOnSelect = [this](TextMenuItem &item) { app().cpuAffinityMode = CPUAffinityMode(item.id.val); }
+		},
+	},
+	cpusHeading{"手动选择处理器核心", attach}
+{
+	menuItems.emplace_back(&affinityMode);
+	menuItems.emplace_back(&cpusHeading);
+	cpuAffinityItems.reserve(cpuCount);
+	for(int i: iotaCount(cpuCount))
+	{
+		auto &item = cpuAffinityItems.emplace_back([&]
+			{
+				auto freq = appContext().maxCPUFrequencyKHz(i);
+				if(!freq)
+					return std::format("{}（离线）", i);
+				return std::format("{} ({}MHz)", i, freq / 1000);
+			}(),
+			attach, app().cpuAffinity(i),
+			[this, i](BoolMenuItem &item) { app().setCPUAffinity(i, item.flipBoolValue(*this)); });
+		menuItems.emplace_back(&item);
+	}
+}
+
+void CPUAffinityView::onShow()
+{
+	bool isInManualMode = app().cpuAffinityMode == CPUAffinityMode::Manual;
+	for(auto &item : cpuAffinityItems)
+	{
+		item.setActive(isInManualMode);
+	}
+}
+
+}

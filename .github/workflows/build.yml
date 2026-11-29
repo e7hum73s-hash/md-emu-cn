@@ -1,0 +1,41 @@
+name: MDemu Chinese RAM Search
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Source patch tests
+        run: python3 tests/test_apply.py
+      - name: Native RAM search tests
+        run: bash tests/run.sh
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends autoconf automake autopoint bash gcc-arm-linux-gnueabi file gawk gettext git libtool libtool-bin make nasm pkg-config unzip wget g++
+      - uses: lukka/get-cmake@latest
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Android SDK and NDK
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          mkdir -p build/toolchain
+          wget --tries=3 -O build/toolchain/ndk.zip https://dl.google.com/android/repository/android-ndk-r30-beta1-linux.zip
+          unzip -q build/toolchain/ndk.zip -d build/toolchain
+          echo "ANDROID_NDK_PATH=$PWD/build/toolchain/android-ndk-r30-beta1" >> "$GITHUB_ENV"
+      - name: Build APK and corresponding source
+        run: bash build-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MDemu-CN-Search
+          path: dist/
+          if-no-files-found: error

@@ -1,0 +1,273 @@
+{
+  "upstream_repository": "https://github.com/Rakashazi/emu-ex-plus-alpha",
+  "upstream_commit": "1c12fac5ce49badaadff2e2f210dcc30b89f4943",
+  "package_id": "org.mdemu.cnsearch",
+  "status": "Source implemented; native C++ core tests passed; full Android build and device tests pending",
+  "files": [
+    {
+      "path": "EmuFramework/include/emuframework/AppKeyCode.hh",
+      "original_sha256": "98d03d43c3b5b6e6ff76dfb48d797a0389c1303e07502114888667afd2eae1ff",
+      "modified_sha256": "581e5cf81319f00f9548f995ac618f0acb48c37c24cc634a44bb6fac5bb67f36"
+    },
+    {
+      "path": "EmuFramework/include/emuframework/Cheats.hh",
+      "original_sha256": "0e7eb4652e6b431c46bc7acb6eb77a61530145e00190e5deab03f0fb8afc544e",
+      "modified_sha256": "5e0193ac2a09f0150397e35980e964a340814cc6f97d5d67899bdf2eb53de022"
+    },
+    {
+      "path": "EmuFramework/include/emuframework/DataPathSelectView.hh",
+      "original_sha256": "b7a741a0d78da096a576cd720992b413593eccb9b78add5023fbf0790620b474",
+      "modified_sha256": "0bf6718489831ccdb3e70d60a19977f75c45b77c8272db170ba5e6c1bb406d76"
+    },
+    {
+      "path": "EmuFramework/include/emuframework/InputManager.hh",
+      "original_sha256": "7d323b73522c61a058234db9cb31f359f38f3e90fb2c2a6578d22818c0a1941a",
+      "modified_sha256": "463c9118bde5f5b32ff4e16b56f600a45cd6ddf006fc43adad2e6ebee6263639"
+    },
+    {
+      "path": "EmuFramework/include/emuframework/keyRemappingUtils.hh",
+      "original_sha256": "a35fd1d2cf4688596cc3f244c1b296c3aec4cde1f156fd7bca03b068c441acd8",
+      "modified_sha256": "ad94bc51560874b28e1e1ec5d8cee68752509000b37f9d915118a00d61d0d183"
+    },
+    {
+      "path": "EmuFramework/include/emuframework/UserPathSelectView.hh",
+      "original_sha256": "417ddd8786d5463db582823b779cab3a139ccfdecfffd8ee3c2ad311c119a348",
+      "modified_sha256": "244c68dc6ef3f5fa49296dd1cace316f134b0bc17a5e0bfc1adc0adaedca354f"
+    },
+    {
+      "path": "EmuFramework/include/emuframework/VController.hh",
+      "original_sha256": "d57a33b85ef897d1a5fd160a457f78e0042b70d32738a15169146628fe8eb00a",
+      "modified_sha256": "376d1ff5b3a8a1ea89b160851fbe91b0f643bec962f6b16649fbcf2c2325df8a"
+    },
+    {
+      "path": "EmuFramework/include/emuframework/viewUtils.hh",
+      "original_sha256": "6f035bb5bcfc730bf8adab4d42080d2f0ab520e84c58b79423a125dafae3bd2e",
+      "modified_sha256": "62f0deb322ae26151afde79762858f59633114cc24170ad473305f9b07cef85e"
+    },
+    {
+      "path": "EmuFramework/src/AppMeta.cc",
+      "original_sha256": "19b59462f60a2c2aedc0560d7c655c57efef860e29152875b77e3c2f9b7bb4e4",
+      "modified_sha256": "47da062c433e8fe9608c38a0ca33b00950bb3e025e3d38f19d3b4cb08b885d1e"
+    },
+    {
+      "path": "EmuFramework/src/AutosaveManager.cc",
+      "original_sha256": "4d4145619ae01eebc7e140a6ecba616c778f4010f856a7b35fecefbbca7b02f0",
+      "modified_sha256": "7b961ec7ffc7f37b8b0f0e5cb9de96fc0fb7256711a04cee7f8541834ef52ce8"
+    },
+    {
+      "path": "EmuFramework/src/EmuApp.cc",
+      "original_sha256": "f915db618884f5001f95983397fddb652d296135ab2cc1a7e67da25fe6f1ecdc",
+      "modified_sha256": "26fca4bdd532115dd13b44d013af37f95666f1719ccaabde5954ff069a86180f"
+    },
+    {
+      "path": "EmuFramework/src/EmuInput.cc",
+      "original_sha256": "b18a91bd4207ddc2193b123a13419a6ade1d3a4b7554426244b342757a49be77",
+      "modified_sha256": "a91111cf8b1d77213a9e5f1fbd1e7b9c31505fe1441a092bbff651fbd6826999"
+    },
+    {
+      "path": "EmuFramework/src/EmuSystem.cc",
+      "original_sha256": "0b9c043332500f2f33fe87cf79c9da6ea7c1f14a50444cab69a75ec655c12372",
+      "modified_sha256": "b5a5da9655418537f16a6b15b44eb2de266aa1f4c1409ecc80cdf74edc3175a2"
+    },
+    {
+      "path": "EmuFramework/src/gui/AudioOptionView.cc",
+      "original_sha256": "09df9c75ac7c73944d25bc85dd59e697d702a3fb587c0cf23a900faea38aac64",
+      "modified_sha256": "e079a64b5c0fab00a7181d1b93f3c9f7e792ef58b3d50e97b9058264c7ce4563"
+    },
+    {
+      "path": "EmuFramework/src/gui/AutosaveSlotView.cc",
+      "original_sha256": "d48363971d94bb6d7f07d556f01488cf06dbecb8ff3580aceaa9267b413ff744",
+      "modified_sha256": "04f6adc106882548bd7132b2f8e2256a3bd3d46f8e75c02c86975d9edb1d3502"
+    },
+    {
+      "path": "EmuFramework/src/gui/BundledGamesView.cc",
+      "original_sha256": "880b94a5513c204143797e69995ee88071a379f16ee481a62d872322c75becd5",
+      "modified_sha256": "d3a6138ca2f2787d0d84e9113f5bd8d86d34434e8e22644b87db6ba48686573e"
+    },
+    {
+      "path": "EmuFramework/src/gui/ButtonConfigView.cc",
+      "original_sha256": "9370e98ea8f655f7ffc65d0c52f35f7aead669378775bbe2df0cc5100a51b120",
+      "modified_sha256": "5ce1761bc08d2905e0d114af361db63f3146adcb7b48d7a16319e045018f6f7e"
+    },
+    {
+      "path": "EmuFramework/src/gui/CPUAffinityView.cc",
+      "original_sha256": "a8b0af0f0fcc130da3426f76b648b486876fbe1675e6cb7b742637a440e3b413",
+      "modified_sha256": "8688f153fface043887579c516bbf6dc0b03e207102a207a05d520e407aea14b"
+    },
+    {
+      "path": "EmuFramework/src/gui/EmuView.cc",
+      "original_sha256": "c69d62d0bad19b455be6168ee5b444db14d584ac25dd981ff530cda21b93ff93",
+      "modified_sha256": "9cc1172ff4a2274e35e9c2f0f4f418cd79a546880ec39439f5b927438328c3f8"
+    },
+    {
+      "path": "EmuFramework/src/gui/EmuViewController.cc",
+      "original_sha256": "7b261ce36144f07eab952272cbc8cc26f2ecc6490df68be2e6e5d2b8d05d9736",
+      "modified_sha256": "5630ece633c8133deaea55b93debfd7338406cbd406b524b1c3dc72440c1bb8c"
+    },
+    {
+      "path": "EmuFramework/src/gui/FilePathOptionView.cc",
+      "original_sha256": "2c32d8a38c85559ff3453b6b08551a9c868f5014d29c77d03bfcd74710f45161",
+      "modified_sha256": "3de80b834f772e23e9d1232db3e8a836ea29dc4238e7bd768c194c1788b127e0"
+    },
+    {
+      "path": "EmuFramework/src/gui/FilePicker.cc",
+      "original_sha256": "7e220bfb53d142ce851281f99843fab0c83456421c92e5fab002a7f756139d01",
+      "modified_sha256": "d8d1cde3742d30ce2367d023e13bf8b4b7dd20ffbf9ce35fa2c44d3d4c52a123"
+    },
+    {
+      "path": "EmuFramework/src/gui/FrameTimingView.cc",
+      "original_sha256": "26b1862ca5044a588c6a64a36d1020025d39539bf0fe67ee30a34863d400e645",
+      "modified_sha256": "4986f72ea458bb71bc37d7dedd22309b67b4d7d66dc0f1cd134582f59967e3e9"
+    },
+    {
+      "path": "EmuFramework/src/gui/GUIOptionView.cc",
+      "original_sha256": "d10a2c46e64779aa8dcb8d6f2b82b3a48b88cbcb3124debfb506d0af58e51281",
+      "modified_sha256": "1296aba235ca61b2a6fde6290d019fdd6ae5b93acdef0ace7be9e68320852d98"
+    },
+    {
+      "path": "EmuFramework/src/gui/InputManagerView.cc",
+      "original_sha256": "c2cec711225a50da84fc2b960a34c08c9eee6129bea16d647d3b48755da5c40b",
+      "modified_sha256": "2327c04b27eb3f1f5ed1e890433625e83523960bf103c4233bbdc0eac054357a"
+    },
+    {
+      "path": "EmuFramework/src/gui/InputOverridesView.cc",
+      "original_sha256": "47d809a7df97da88e01f034bb7de7505cd44a91221308d8105e3327ade4288b0",
+      "modified_sha256": "a2f3d955f38b8dcc462ab386f9a9a7a7d2b5fb8c5ef1731b1782f3e2240e5493"
+    },
+    {
+      "path": "EmuFramework/src/gui/LoadProgressView.cc",
+      "original_sha256": "629c58617d658005b9d01fcf29809119b6d189183bda84ecd5a1307687da7760",
+      "modified_sha256": "723fbfa1e96815ffac5ccc499b6c09627cf6133db68ddec7df46ae8de347da79"
+    },
+    {
+      "path": "EmuFramework/src/gui/MainMenuView.cc",
+      "original_sha256": "065269c7915fec7fb51dbecd2ac98d2185c3392b184ac90f63720938e887bd6f",
+      "modified_sha256": "106a3a23aa274d818336676da5bbb30a0966c03f40b48496f316f2c816ebebf6"
+    },
+    {
+      "path": "EmuFramework/src/gui/PlaceVControlsView.cc",
+      "original_sha256": "0ebe2dbec10eca8251069c09af6dfd441a883b96be3bc6d0f7d3bd97784ea086",
+      "modified_sha256": "96d384471240ea78369c5d76660e53f5b50d360d5a42c2d44965b54b34e34dd5"
+    },
+    {
+      "path": "EmuFramework/src/gui/PlaceVideoView.cc",
+      "original_sha256": "27f4dde831829f1856d3d0b83e7cd4b124b5bd54305251c93496f2b4dc430345",
+      "modified_sha256": "61199324aab69a83d5d6d78fe89ec44154214b918076f1e2aa6d0af85bd14467"
+    },
+    {
+      "path": "EmuFramework/src/gui/ProfileSelectView.hh",
+      "original_sha256": "3d285f27265c35cfe273a40efa8c3f68510377e94129a110bf0743a16242ceaf",
+      "modified_sha256": "a67b24f22296f356a56fa933f6b8dd03a04c9aafd7b6f01215c7603991f2b9de"
+    },
+    {
+      "path": "EmuFramework/src/gui/RecentContentView.cc",
+      "original_sha256": "504673d1a3b6344e27c9d5de54fda60747a92b30bb4cb11f1b7a6ed84d53281a",
+      "modified_sha256": "c240700a2ff94375d9cf662f461a2236801d7e552c1977d69eae35a77fd72266"
+    },
+    {
+      "path": "EmuFramework/src/gui/ResetAlertView.hh",
+      "original_sha256": "ba3af11018c17e55f245febea078ee4f54d416bb08f5bb4b0665fb78a2795aad",
+      "modified_sha256": "9ff7e3a2e8cf9fde847d802c098b35ea5b75367a495530ee8b840c8392e21910"
+    },
+    {
+      "path": "EmuFramework/src/gui/StateSlotView.cc",
+      "original_sha256": "b791ed8dc1e7185fe8094548efdedb0e20368d2fa2c9222024c2cf3094c2ced9",
+      "modified_sha256": "f5440a8b75d2f90b47bd6ee27900edb49e230416f84b98a8c66caf52991a8244"
+    },
+    {
+      "path": "EmuFramework/src/gui/SystemActionsView.cc",
+      "original_sha256": "03dff91336e601f3c59bdb4cef099cc399b531931687f8075d6aca1e6671ebb1",
+      "modified_sha256": "0552ecbaf595e09529fc5e76693a96bceec846f4295c2dd92f79f7e6431c4923"
+    },
+    {
+      "path": "EmuFramework/src/gui/SystemOptionView.cc",
+      "original_sha256": "2f0eb5b86b5da65139ed82bd67ebb131c62960dee81ddf5c132a264e5787dfdd",
+      "modified_sha256": "dac4dae0ee4653369ec67e52689c552d7f8a7dc61f1477bcf5f53f07d668ce69"
+    },
+    {
+      "path": "EmuFramework/src/gui/TouchConfigView.cc",
+      "original_sha256": "77ad3b347b34cec80970e3fc94276fa1d8f5d290fa7cce411edf543dcb1f82dd",
+      "modified_sha256": "ecf2ac77279c56f95231b71939e9dffc3574b8fc60a18eb6fe8e16735d3114e2"
+    },
+    {
+      "path": "EmuFramework/src/gui/VideoOptionView.cc",
+      "original_sha256": "acb9c362d17385d38d808cafecf97431f0b894a509981ea4a1dcad5cccc8260e",
+      "modified_sha256": "a624f7456fe244af8694a844317021c9e730ed51f394fcbf8fbc65a2ad289f6b"
+    },
+    {
+      "path": "EmuFramework/src/InputDeviceConfig.cc",
+      "original_sha256": "348e06fa8e44d45bffafd1385099546760c911d56a1a8ec91365f3c3080b4900",
+      "modified_sha256": "97bb6bc98b4f1a117eb8dd7499466b09d5d1e3b666b6540b9f7dedd65e2bd5c9"
+    },
+    {
+      "path": "EmuFramework/src/InputDeviceConfig.hh",
+      "original_sha256": "2d5021230662b3ecdc75a6e939f1e0cdceb1825ae0066e2152641d514ea14215",
+      "modified_sha256": "97fd92e6bcc5d493aaac3515d16eeae22c5f6e9778407cd4397008def3e9387c"
+    },
+    {
+      "path": "EmuFramework/src/vcontrols/VControllerButtonGroup.cc",
+      "original_sha256": "f644520cd70d7f3e8ab4388010155cd2a540a620820dabd133e613e23316ffdc",
+      "modified_sha256": "da047f31a8c972877affce5ef25e2d14bd0de7e7920b88e9b603241ab1f4d188"
+    },
+    {
+      "path": "EmuFramework/src/VideoImageEffect.cc",
+      "original_sha256": "39457bf59a2374bfc3e0ac4d3c528f639986ebb0f6efec5c4774c4fd68c8b708",
+      "modified_sha256": "37d001177c4c5d59716b3da5c2e8befaa98ab4ea350a23bdf0b5320b48e315f5"
+    },
+    {
+      "path": "imagine/include/imagine/gui/AlertView.hh",
+      "original_sha256": "6f1310a3c4cbfbe9374ae1fac7d3de88d92464d54734afa1060c9a2387cda3e5",
+      "modified_sha256": "8c2e0ad369034131f126521f5dbfac1192e94ca7a9ae545d7c2f11603c2c1812"
+    },
+    {
+      "path": "imagine/include/imagine/gui/MenuItem.hh",
+      "original_sha256": "3ed7e0028eea814fe6243fbb66235647724033324f5d6a2d0e15d722b4a0321a",
+      "modified_sha256": "ec2c08c53646a779c2e52b421fef4326cc615e9648590d0e9d47c2fa762265e2"
+    },
+    {
+      "path": "imagine/src/gui/FSPicker.cc",
+      "original_sha256": "14c461d6c7ae59c0b7ce3b8a83715f75b3e5fe2182fb113f994f4eff24338d4f",
+      "modified_sha256": "47fb10636a30ebc1e986239a93f0e0dae2d1434a2764b18c704dcd037f47e86d"
+    },
+    {
+      "path": "MD.emu/metadata/conf.mk",
+      "original_sha256": "a3f20aab098bcdd87c2acb60a8164c35926a00b39b1dcf546d9a1f0b1c6a44cc",
+      "modified_sha256": "bde37c48593854760fcc1b8670888c6d14ffe082583fe37ecee1b6bb171ee5d0"
+    },
+    {
+      "path": "MD.emu/src/main/AppMeta.cc",
+      "original_sha256": "f7ab632590d4d42bd3a1e6bfe1c087af00ed9680a9fd7d2741ddfcb262c9544c",
+      "modified_sha256": "dd4b709356392c3da8139fefa1d46add9f40f76c3eaa54442b2c15bb5aa70ec9"
+    },
+    {
+      "path": "MD.emu/src/main/Cheats.cc",
+      "original_sha256": "8033edc4d52a790c6fe0129b643c9d7e0c802dee467d5ddbb5dec1683af625bc",
+      "modified_sha256": "1aa70b1ae80940be8d835a6fec323bbefabfe211675f7bc10eafdb215c284948"
+    },
+    {
+      "path": "MD.emu/src/main/EmuMenuViews.cc",
+      "original_sha256": "0f3ea7bcfd22494533300715eac8186567123f7df4f1f30989d273253afa1581",
+      "modified_sha256": "23dc506dea302f22d438b79100ba3807d0302094e333f03326b31dd1fa3f391e"
+    },
+    {
+      "path": "MD.emu/src/main/Main.cc",
+      "original_sha256": "a882e405c8daf7b77b546bd68469667019f4169b6885aac2ce09b598c7d39321",
+      "modified_sha256": "b6ce35e51c119e8c13a6df8c852ce4de6d01157c0e64cad0d13f0b05afcf88f2"
+    },
+    {
+      "path": "MD.emu/src/main/RamSearch.hh",
+      "original_sha256": null,
+      "modified_sha256": "cd3d0a46ed1e2f8d55cbbdf2db88e79be6dd798495d015335174a14b5dc721d5"
+    },
+    {
+      "path": "MD.emu/src/main/RamSearchViews.inc",
+      "original_sha256": null,
+      "modified_sha256": "5c7796b11589dab8dc8916e8cfacd5336222d7ac95a8ecec958c935ed88de7c1"
+    },
+    {
+      "path": "MD.emu/src/main/system.ccm",
+      "original_sha256": "99d9470078811f0a79c4f076bac2ed47e3b715d747f430f50ab81febcea5feec",
+      "modified_sha256": "192fb49c6d377c90f6d7932adba887d02767eba6d37e0a944c5e00223535a1a9"
+    }
+  ]
+}

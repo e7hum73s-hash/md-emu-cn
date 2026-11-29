@@ -1,0 +1,4984 @@
+--- a/EmuFramework/include/emuframework/AppKeyCode.hh
++++ b/EmuFramework/include/emuframework/AppKeyCode.hh
+@@ -114,8 +114,8 @@
+ inline constexpr std::array rightUIKeys{appKeys.openMenu};
+ inline constexpr std::array leftUIKeys{appKeys.toggleFastForward, appKeys.rewind};
+ 
+-inline constexpr InputComponentDesc rightUIComponents{"Open Menu", rightUIKeys, InputComponent::ui, RT2DO};
+-inline constexpr InputComponentDesc leftUIComponents{"Fast-forward/Rewind", leftUIKeys, InputComponent::ui, LT2DO};
++inline constexpr InputComponentDesc rightUIComponents{"打开菜单", rightUIKeys, InputComponent::ui, RT2DO};
++inline constexpr InputComponentDesc leftUIComponents{"快进／倒带", leftUIKeys, InputComponent::ui, LT2DO};
+ 
+ std::string_view toString(AppKeyCode);
+ 
+--- a/EmuFramework/include/emuframework/Cheats.hh
++++ b/EmuFramework/include/emuframework/Cheats.hh
+@@ -39,7 +39,7 @@
+ 	CheatsView(ViewAttachParams attach):
+ 		TableView
+ 		{
+-			"Cheats",
++			"金手指",
+ 			attach,
+ 			[this](ItemMessage msg) -> ItemReply
+ 			{
+@@ -58,7 +58,7 @@
+ 		},
+ 		edit
+ 		{
+-			"Add/Edit", attach,
++			"添加／编辑", attach,
+ 			[this](const Input::Event& e)
+ 			{
+ 				auto editCheatsView = AppMeta::makeEditCheatsView(attachParams(), *this);
+@@ -101,7 +101,7 @@
+ 	BaseEditCheatsView(ViewAttachParams attach, CheatsView& cheatsView, TableView::ItemSourceDelegate itemSrc):
+ 		TableView
+ 		{
+-			"Edit Cheats",
++			"编辑金手指",
+ 			attach,
+ 			itemSrc
+ 		},
+@@ -146,12 +146,12 @@
+ 					return true;
+ 				onCheatsChanged();
+ 				view.dismiss();
+-				pushAndShowNewCollectTextInputView(attachParams(), {}, "Input description", "",
++				pushAndShowNewCollectTextInputView(attachParams(), {}, "输入说明", "",
+ 					[this, &cheat = *cheatPtr](CollectTextInputView &view, const char *str)
+ 					{
+ 						if(!system().setCheatName(cheat, str))
+ 						{
+-							app().postMessage(true, "A cheat with name already exists");
++							app().postMessage(true, "已存在同名金手指");
+ 							return true;
+ 						}
+ 						onCheatsChanged();
+@@ -182,12 +182,12 @@
+ 			[this](const Input::Event &e)
+ 			{
+ 				pushAndShowNewCollectValueInputView<const char*>(attachParams(), e,
+-					"Input description", system().cheatName(*cheatPtr),
++					"输入说明", system().cheatName(*cheatPtr),
+ 					[this](CollectTextInputView&, auto str)
+ 					{
+ 						if(!system().setCheatName(*cheatPtr, str))
+ 						{
+-							app().postMessage(true, "A cheat with name already exists");
++							app().postMessage(true, "已存在同名金手指");
+ 							return false;
+ 						}
+ 						name.compile(str);
+@@ -199,10 +199,10 @@
+ 		},
+ 		remove
+ 		{
+-			"Delete", attach,
++			"删除", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowModal(makeView<YesNoAlertView>("Really delete this cheat?",
++				pushAndShowModal(makeView<YesNoAlertView>("确定删除此金手指？",
+ 					YesNoAlertView::Delegates{.onYes = [this]{ removeCheat(); }}), e);
+ 			}
+ 		} {}
+--- a/EmuFramework/include/emuframework/DataPathSelectView.hh
++++ b/EmuFramework/include/emuframework/DataPathSelectView.hh
+@@ -56,7 +56,7 @@
+ 		TableView{IG_forward(name), attach, item},
+ 		selectFolder
+ 		{
+-			"Select Folder", attach,
++			"选择文件夹", attach,
+ 			[=](View &view, const Input::Event &e)
+ 			{
+ 				auto fPicker = view.makeView<FilePicker>(FSPicker::Mode::DIR, NameFilterFunc{}, e);
+@@ -76,7 +76,7 @@
+ 		},
+ 		selectFile
+ 		{
+-			mode == DataPathSelectMode::File ? "Select File" : "Select Archive File", attach,
++			mode == DataPathSelectMode::File ? "选择文件" : "选择压缩文件", attach,
+ 			[=](View &view, const Input::Event &e)
+ 			{
+ 				auto &thisView = asThis(view);
+@@ -88,7 +88,7 @@
+ 					{
+ 						if(mode == DataPathSelectMode::Folder && !EmuApp::hasArchiveExtension(displayName))
+ 						{
+-							picker.applicationAs<EmuApp>().postErrorMessage("File doesn't have a valid extension");
++							picker.applicationAs<EmuApp>().postErrorMessage("文件扩展名不受支持");
+ 							return;
+ 						}
+ 						if(!onFileChange(path, FS::file_type::regular))
+@@ -102,7 +102,7 @@
+ 		},
+ 		unset
+ 		{
+-			"Unset", attach,
++			"未设置", attach,
+ 			[=](View &view)
+ 			{
+ 				onFileChange("", FS::file_type::none);
+--- a/EmuFramework/include/emuframework/InputManager.hh
++++ b/EmuFramework/include/emuframework/InputManager.hh
+@@ -36,7 +36,7 @@
+ namespace EmuEx
+ {
+ 
+-inline constexpr KeyCategory appKeyCategory{"In-Emulation Actions", appKeys};
++inline constexpr KeyCategory appKeyCategory{"游戏中操作", appKeys};
+ 
+ class InputManager
+ {
+--- a/EmuFramework/include/emuframework/keyRemappingUtils.hh
++++ b/EmuFramework/include/emuframework/keyRemappingUtils.hh
+@@ -162,29 +162,29 @@
+ 
+ 	static constexpr std::array configs
+ 	{
+-		KeyConfigDesc{Map::SYSTEM, "PC Keyboard", pcKeyboardMap},
++		KeyConfigDesc{Map::SYSTEM, "电脑键盘", pcKeyboardMap},
+ 		#ifdef CONFIG_INPUT_GAMEPAD_DEVICES
+-		KeyConfigDesc{Map::SYSTEM, DeviceSubtype::GENERIC_GAMEPAD, "Generic Gamepad", genericGamepadMap},
+-		KeyConfigDesc{Map::SYSTEM, DeviceSubtype::PS3_CONTROLLER, "PS3 Controller", ps3GamepadMap},
+-		KeyConfigDesc{Map::SYSTEM, DeviceSubtype::OUYA_CONTROLLER, "OUYA Controller", ouyaGamepadMap},
++		KeyConfigDesc{Map::SYSTEM, DeviceSubtype::GENERIC_GAMEPAD, "通用手柄", genericGamepadMap},
++		KeyConfigDesc{Map::SYSTEM, DeviceSubtype::PS3_CONTROLLER, "PS3 手柄", ps3GamepadMap},
++		KeyConfigDesc{Map::SYSTEM, DeviceSubtype::OUYA_CONTROLLER, "OUYA 手柄", ouyaGamepadMap},
+ 		#endif
+ 		#if defined(__ANDROID__) && __ARM_ARCH == 7
+ 		KeyConfigDesc{Map::SYSTEM, DeviceSubtype::XPERIA_PLAY, "Xperia Play", xperiaPlayGamepadMap},
+ 		#endif
+ 		#ifdef CONFIG_MACHINE_PANDORA
+-		KeyConfigDesc{Map::SYSTEM, DeviceSubtype::PANDORA_HANDHELD, "Pandora Keys", pandoraKeysMap},
++		KeyConfigDesc{Map::SYSTEM, DeviceSubtype::PANDORA_HANDHELD, "Pandora 按键", pandoraKeysMap},
+ 		#endif
+ 		#ifdef CONFIG_INPUT_APPLE_GAME_CONTROLLER
+-		KeyConfigDesc{Map::APPLE_GAME_CONTROLLER, "Default", appleGamepadMap},
++		KeyConfigDesc{Map::APPLE_GAME_CONTROLLER, "默认", appleGamepadMap},
+ 		#endif
+ 		#ifdef CONFIG_INPUT_BLUETOOTH
+-		KeyConfigDesc{Map::WIIMOTE, "Default", wiimoteMap},
+-		KeyConfigDesc{Map::WII_CC, "Default", genericGamepadMap},
+-		KeyConfigDesc{Map::ICONTROLPAD, "Default", genericGamepadMap},
+-		KeyConfigDesc{Map::ZEEMOTE, "Default", wiimoteMap},
++		KeyConfigDesc{Map::WIIMOTE, "默认", wiimoteMap},
++		KeyConfigDesc{Map::WII_CC, "默认", genericGamepadMap},
++		KeyConfigDesc{Map::ICONTROLPAD, "默认", genericGamepadMap},
++		KeyConfigDesc{Map::ZEEMOTE, "默认", wiimoteMap},
+ 		#endif
+ 		#ifdef CONFIG_BLUETOOTH_SERVER
+-		KeyConfigDesc{Map::PS3PAD, "Default", genericGamepadMap},
++		KeyConfigDesc{Map::PS3PAD, "默认", genericGamepadMap},
+ 		#endif
+ 	};
+ 	return configs;
+--- a/EmuFramework/include/emuframework/UserPathSelectView.hh
++++ b/EmuFramework/include/emuframework/UserPathSelectView.hh
+@@ -38,7 +38,7 @@
+ 		TableView{IG_forward(name), attach, item},
+ 		selectFolder
+ 		{
+-			"Select Folder", attach,
++			"选择文件夹", attach,
+ 			[=](View &view, const Input::Event &e)
+ 			{
+ 				auto fPicker = view.makeView<FilePicker>(FSPicker::Mode::DIR, NameFilterFunc{}, e);
+@@ -57,7 +57,7 @@
+ 		},
+ 		sameAsContent
+ 		{
+-			"Same As Content", attach,
++			"与游戏文件夹相同", attach,
+ 			[=](View &view)
+ 			{
+ 				onPathChange(optionUserPathContentToken);
+@@ -66,7 +66,7 @@
+ 		},
+ 		sameAsSaves
+ 		{
+-			"Same As Saves", attach,
++			"与存档路径相同", attach,
+ 			[=](View &view)
+ 			{
+ 				onPathChange("");
+@@ -97,29 +97,29 @@
+ 	if(userPathStr.size())
+ 	{
+ 		if(userPathStr == optionUserPathContentToken)
+-			return "Content Folder";
++			return "游戏文件夹";
+ 		else
+ 			return ctx.fileUriDisplayName(userPathStr);
+ 	}
+ 	else
+ 	{
+-		return "Saves Folder";
++		return "存档文件夹";
+ 	}
+ }
+ 
+ inline auto cheatsMenuName(ApplicationContext ctx, std::string_view userPath)
+ {
+-	return std::format("Cheats: {}", std::string_view{userPathToDisplayName(ctx, userPath)});
++	return std::format("金手指：{}", std::string_view{userPathToDisplayName(ctx, userPath)});
+ }
+ 
+ inline auto patchesMenuName(ApplicationContext ctx, std::string_view userPath)
+ {
+-	return std::format("Patches: {}", std::string_view{userPathToDisplayName(ctx, userPath)});
++	return std::format("补丁：{}", std::string_view{userPathToDisplayName(ctx, userPath)});
+ }
+ 
+ inline auto palettesMenuName(ApplicationContext ctx, std::string_view userPath)
+ {
+-	return std::format("Palettes: {}", std::string_view{userPathToDisplayName(ctx, userPath)});
++	return std::format("调色板：{}", std::string_view{userPathToDisplayName(ctx, userPath)});
+ }
+ 
+ }
+--- a/EmuFramework/include/emuframework/VController.hh
++++ b/EmuFramework/include/emuframework/VController.hh
+@@ -110,7 +110,7 @@
+ 	auto deadzone() const { return config.deadzoneMM100x; }
+ 	bool setDiagonalSensitivity(Gfx::Renderer &, float newDiagonalSensitivity);
+ 	auto diagonalSensitivity() const { return config.diagonalSensitivity; }
+-	std::string name(const InputManager &) const { return "D-Pad"; }
++	std::string name(const InputManager &) const { return "方向键"; }
+ 	void updateMeasurements(const Window &win);
+ 	void transposeKeysForPlayer(const InputManager &, int player);
+ 	void setAlpha(float alpha);
+--- a/EmuFramework/include/emuframework/viewUtils.hh
++++ b/EmuFramework/include/emuframework/viewUtils.hh
+@@ -118,7 +118,7 @@
+ 			auto [val, items] = scanValue<T>(str, mode);
+ 			if(items <= 0)
+ 			{
+-				postErrorMessage(view.appContext(), "Enter a value");
++				postErrorMessage(view.appContext(), "请输入数值");
+ 				return true;
+ 			}
+ 			else if(!collectedValueFunc(view, val))
+@@ -146,7 +146,7 @@
+ 			}
+ 			else
+ 			{
+-				postErrorMessage(view.appContext(), "Value not in range");
++				postErrorMessage(view.appContext(), "数值超出范围");
+ 				return false;
+ 			}
+ 		});
+@@ -165,7 +165,7 @@
+ 			}
+ 			else
+ 			{
+-				postErrorMessage(view.appContext(), "Values not in range");
++				postErrorMessage(view.appContext(), "输入数值超出范围");
+ 				return false;
+ 			}
+ 		});
+--- a/EmuFramework/src/AppMeta.cc
++++ b/EmuFramework/src/AppMeta.cc
+@@ -24,7 +24,7 @@
+ [[gnu::weak]] const bool AppMeta::canRenderRGB565{true};
+ [[gnu::weak]] const bool AppMeta::canRenderRGBA8888{true};
+ [[gnu::weak]] const bool AppMeta::hasRectangularPixels{};
+-[[gnu::weak]] const AspectRatioInfo AppMeta::aspectRatioInfo{"4:3 (Original)", {4, 3}};
++[[gnu::weak]] const AspectRatioInfo AppMeta::aspectRatioInfo{"4:3（原始比例）", {4, 3}};
+ [[gnu::weak]] const bool AppMeta::hasResetModes{};
+ [[gnu::weak]] const bool AppMeta::handlesArchiveFiles{};
+ [[gnu::weak]] const bool AppMeta::handlesGenericIO{true};
+--- a/EmuFramework/src/AutosaveManager.cc
++++ b/EmuFramework/src/AutosaveManager.cc
+@@ -82,7 +82,7 @@
+ 	catch(std::exception &err)
+ 	{
+ 		if(!hasWriteAccessToDir(system().contentSaveDirectory()))
+-			app.postErrorMessage(8, "Save folder inaccessible, please set it in Options➔File Paths➔Saves");
++			app.postErrorMessage(8, "无法访问存档文件夹，请在“设置→文件路径→存档”中重新设置");
+ 		else
+ 			app.postErrorMessage(4, err.what());
+ 		return false;
+@@ -96,7 +96,7 @@
+ 	auto state = app.saveState();
+ 	if(stateIO.write(state.span(), 0).bytes != ssize_t(state.size()))
+ 	{
+-		app.postErrorMessage(4, "Error writing autosave state");
++		app.postErrorMessage(4, "自动存档保存失败");
+ 		return false;
+ 	}
+ 	return true;
+@@ -112,7 +112,7 @@
+ 	}
+ 	catch(std::exception &err)
+ 	{
+-		app.postErrorMessage(4, std::format("Error loading autosave state:\n{}", err.what()));
++		app.postErrorMessage(4, std::format("自动存档读取失败：\n{}", err.what()));
+ 		return false;
+ 	}
+ }
+@@ -168,9 +168,9 @@
+ std::string AutosaveManager::slotFullName() const
+ {
+ 	if(autoSaveSlot == noAutosaveName)
+-		return "No Save";
++		return "不存档";
+ 	else if(autoSaveSlot.empty())
+-		return "Main";
++		return "主存档";
+ 	else
+ 		return autoSaveSlot;
+ }
+--- a/EmuFramework/src/EmuApp.cc
++++ b/EmuFramework/src/EmuApp.cc
+@@ -86,15 +86,15 @@
+ 		AlertView
+ 		{
+ 			attach,
+-			"Really Exit? (Push Back/Escape again to confirm)",
++			"确定退出？（再次按返回键确认）",
+ 			hasEmuContent ? 3u : 2u
+ 		}
+ 	{
+-		item.emplace_back("Yes", attach, [this](){ appContext().exit(); });
+-		item.emplace_back("No", attach, [](){});
++		item.emplace_back("确定", attach, [this](){ appContext().exit(); });
++		item.emplace_back("取消", attach, [](){});
+ 		if(hasEmuContent)
+ 		{
+-			item.emplace_back("Close Menu", attach, [this](){ app().showEmulation(); });
++			item.emplace_back("关闭菜单", attach, [this](){ app().showEmulation(); });
+ 		}
+ 	}
+ 
+@@ -323,7 +323,7 @@
+ 				suspendEmulation(*this);
+ 				if(showsNotificationIcon)
+ 				{
+-					auto title = std::format("{} was suspended", ApplicationMeta::name);
++					auto title = std::format("{} 已暂停连接", ApplicationMeta::name);
+ 					ctx.addNotification(title, title, system().contentDisplayName());
+ 				}
+ 			}
+@@ -464,11 +464,11 @@
+ 						inputManager.updateInputDevices(ctx);
+ 						if(notifyOnInputDeviceChange && (e.change == Input::DeviceChange::added || e.change == Input::DeviceChange::removed))
+ 						{
+-							postMessage(2, 0, std::format("{} {}", inputDevData(e.device).displayName, e.change == Input::DeviceChange::added ? "connected" : "disconnected"));
++							postMessage(2, 0, std::format("{} {}", inputDevData(e.device).displayName, e.change == Input::DeviceChange::added ? "已连接" : "已断开"));
+ 						}
+ 						else if(e.change == Input::DeviceChange::connectError)
+ 						{
+-							postMessage(2, 1, std::format("{} had a connection error", e.device.name()));
++							postMessage(2, 1, std::format("{} 连接错误", e.device.name()));
+ 						}
+ 						viewController().onInputDevicesChanged();
+ 					},
+@@ -571,7 +571,7 @@
+ 			!autosaveManager.saveOnlyBackupMemory && stateIsOlderThanBackupMemory())
+ 		{
+ 			viewController().pushAndShowModal(std::make_unique<YesNoAlertView>(attachParams(),
+-				"Autosave state timestamp is older than the contents of backup memory, really load it even though progress may be lost?",
++				"自动存档比电池存档更旧，读取后可能丢失进度，仍要继续？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]{ finishLaunch(*this, LoadAutosaveMode::Normal); },
+@@ -601,7 +601,7 @@
+ 	auto name = appContext().fileUriDisplayName(path);
+ 	if(name.empty())
+ 	{
+-		postErrorMessage(std::format("Can't access path name for:\n{}", path));
++		postErrorMessage(std::format("无法访问此路径：\n{}", path));
+ 		return;
+ 	}
+ 	if(appContext().fileUriType(path) == FS::file_type::directory)
+@@ -733,7 +733,7 @@
+ 	updateVideoContentRotation();
+ 	if(!rewindManager.reset(system().stateSize()))
+ 	{
+-		postErrorMessage(4, "Not enough memory for rewind states");
++		postErrorMessage(4, "内存不足，无法保存倒带状态");
+ 	}
+ 	viewController().onSystemCreated();
+ }
+@@ -743,7 +743,7 @@
+ 	if(!system().hasContent())
+ 		return;
+ 	viewController().pushAndShowModal(std::make_unique<YesNoAlertView>(attach,
+-		"This option takes effect next time the system starts. Restart it now?",
++		"此选项需要重新加载游戏，是否立即重启？",
+ 		YesNoAlertView::Delegates
+ 		{ .onYes = [this, params]
+ 			{
+@@ -762,7 +762,7 @@
+ void EmuApp::printScreenshotResult(bool success)
+ {
+ 	postMessage(3, !success, std::format("{}{}",
+-		success ? "Wrote screenshot at " : "Error writing screenshot at ",
++		success ? "截图已保存到 " : "截图保存失败，位置：",
+ 		appContext().formatDateAndTime(WallClock::now())));
+ }
+ 
+@@ -775,7 +775,7 @@
+ 	assume(std::strlen(path));
+ 	if(!EmuApp::hasArchiveExtension(displayName) && !AppMeta::defaultFsFilter(displayName))
+ 	{
+-		postErrorMessage("File doesn't have a valid extension");
++		postErrorMessage("文件扩展名不受支持");
+ 		return;
+ 	}
+ 	if(!EmuApp::willCreateSystem(attachParams, e))
+@@ -845,7 +845,7 @@
+ 		return;
+ 	io = system().openStaticBackupMemoryFile(system().contentSaveFilePath(ext), size, initValue);
+ 	if(!io) [[unlikely]]
+-		throw std::runtime_error(std::format("Error opening {}, please verify save path has write access", system().contentNameExt(ext)));
++		throw std::runtime_error(std::format("无法打开 {}，请检查存档路径是否可写", system().contentNameExt(ext)));
+ }
+ 
+ void EmuApp::readState(std::span<uint8_t> buff)
+@@ -872,7 +872,7 @@
+ {
+ 	if(!system().hasContent())
+ 	{
+-		postErrorMessage("System not running");
++		postErrorMessage("游戏尚未运行");
+ 		return false;
+ 	}
+ 	log.info("saving state {}", path);
+@@ -881,12 +881,12 @@
+ 	{
+ 		system().saveState(path);
+ 		if(notify)
+-			postMessage("State Saved");
++			postMessage("即时存档已保存");
+ 		return true;
+ 	}
+ 	catch(std::exception &err)
+ 	{
+-		postErrorMessage(4, std::format("Can't save state:\n{}", err.what()));
++		postErrorMessage(4, std::format("无法保存即时存档：\n{}", err.what()));
+ 		return false;
+ 	}
+ }
+@@ -900,7 +900,7 @@
+ {
+ 	if(!system().hasContent()) [[unlikely]]
+ 	{
+-		postErrorMessage("System not running");
++		postErrorMessage("游戏尚未运行");
+ 		return false;
+ 	}
+ 	log.info("loading state {}", path);
+@@ -914,9 +914,9 @@
+ 	catch(std::exception &err)
+ 	{
+ 		if(system().hasContent() && !hasWriteAccessToDir(system().contentSaveDirectory()))
+-			postErrorMessage(8, "Save folder inaccessible, please set it in Options➔File Paths➔Saves");
++			postErrorMessage(8, "无法访问存档文件夹，请在“设置→文件路径→存档”中重新设置");
+ 		else
+-			postErrorMessage(4, std::format("Can't load state:\n{}", err.what()));
++			postErrorMessage(4, std::format("无法读取即时存档：\n{}", err.what()));
+ 		return false;
+ 	}
+ }
+@@ -948,7 +948,7 @@
+ 
+ std::unique_ptr<YesNoAlertView> EmuApp::makeCloseContentView()
+ {
+-	return std::make_unique<YesNoAlertView>(attachParams(), "Really close current content?",
++	return std::make_unique<YesNoAlertView>(attachParams(), "确定关闭当前游戏？",
+ 		YesNoAlertView::Delegates
+ 		{
+ 			.onYes = [this]
+--- a/EmuFramework/src/EmuInput.cc
++++ b/EmuFramework/src/EmuInput.cc
+@@ -95,7 +95,7 @@
+ 			}
+ 			else
+ 			{
+-				viewController.pushAndShowModal(std::make_unique<YesNoAlertView>(app.attachParams(), "Really Overwrite State?",
++				viewController.pushAndShowModal(std::make_unique<YesNoAlertView>(app.attachParams(), "确定覆盖即时存档？",
+ 					YesNoAlertView::Delegates
+ 					{
+ 						.onYes = [&app]
+@@ -121,7 +121,7 @@
+ 				break;
+ 			auto suspendCtx = app.suspendEmulationThread();
+ 			app.decStateSlot();
+-			app.postMessage(1, false, std::format("State Slot: {}", app.stateSlotName()));
++			app.postMessage(1, false, std::format("即时存档槽：{}", app.stateSlotName()));
+ 			return true;
+ 		}
+ 		case incStateSlot:
+@@ -130,7 +130,7 @@
+ 				break;
+ 			auto suspendCtx = app.suspendEmulationThread();
+ 			app.incStateSlot();
+-			app.postMessage(1, false, std::format("State Slot: {}", app.stateSlotName()));
++			app.postMessage(1, false, std::format("即时存档槽：{}", app.stateSlotName()));
+ 			return true;
+ 		}
+ 		case takeScreenshot:
+@@ -166,7 +166,7 @@
+ 		{
+ 			if(!isPushed)
+ 				break;
+-			viewController.pushAndShowModal(std::make_unique<YesNoAlertView>(app.attachParams(), "Really Exit?",
++			viewController.pushAndShowModal(std::make_unique<YesNoAlertView>(app.attachParams(), "确定退出？",
+ 				YesNoAlertView::Delegates{.onYes = [&app]{ app.appContext().exit(); }}), srcEvent, false);
+ 		}
+ 		break;
+@@ -572,11 +572,11 @@
+ 		s += toString(c, k.flags);
+ 	}
+ 	if(k.flags.turbo && k.flags.toggle)
+-		s += " (Turbo Toggle)";
++		s += "（连发切换）";
+ 	else if(k.flags.turbo)
+-		s += " (Turbo)";
++		s += "（连发）";
+ 	else if(k.flags.toggle)
+-		s += " (Toggle)";
++		s += "（切换）";
+ 	return s;
+ }
+ 
+@@ -652,25 +652,25 @@
+ {
+ 	switch(code)
+ 	{
+-		case AppKeyCode::openContent: return "Open Content";
+-		case AppKeyCode::closeContent: return "Close Content";
+-		case AppKeyCode::openSystemActions: return "Open System Actions";
+-		case AppKeyCode::saveState: return "Save State";
+-		case AppKeyCode::loadState: return "Load State";
+-		case AppKeyCode::decStateSlot: return "Decrement State Slot";
+-		case AppKeyCode::incStateSlot: return "Increment State Slot";
+-		case AppKeyCode::fastForward: return "Fast-forward";
+-		case AppKeyCode::takeScreenshot: return "Take Screenshot";
+-		case AppKeyCode::openMenu: return "Open Menu";
+-		case AppKeyCode::toggleFastForward: return "Toggle Fast-forward";
+-		case AppKeyCode::turboModifier: return "Turbo Modifier";
+-		case AppKeyCode::exitApp: return "Exit App";
+-		case AppKeyCode::slowMotion: return "Slow-motion";
+-		case AppKeyCode::toggleSlowMotion: return "Toggle Slow-motion";
+-		case AppKeyCode::rewind: return "Rewind One State";
+-		case AppKeyCode::softReset: return "Soft Reset";
+-		case AppKeyCode::hardReset: return "Hard Reset";
+-		case AppKeyCode::resetMenu: return "Open Reset Menu";
++		case AppKeyCode::openContent: return "打开游戏";
++		case AppKeyCode::closeContent: return "关闭游戏";
++		case AppKeyCode::openSystemActions: return "打开游戏操作菜单";
++		case AppKeyCode::saveState: return "保存即时存档";
++		case AppKeyCode::loadState: return "读取即时存档";
++		case AppKeyCode::decStateSlot: return "上一个存档槽";
++		case AppKeyCode::incStateSlot: return "下一个存档槽";
++		case AppKeyCode::fastForward: return "快进";
++		case AppKeyCode::takeScreenshot: return "截图";
++		case AppKeyCode::openMenu: return "打开菜单";
++		case AppKeyCode::toggleFastForward: return "切换快进";
++		case AppKeyCode::turboModifier: return "连发修饰键";
++		case AppKeyCode::exitApp: return "退出应用";
++		case AppKeyCode::slowMotion: return "慢放";
++		case AppKeyCode::toggleSlowMotion: return "切换慢放";
++		case AppKeyCode::rewind: return "倒带一步";
++		case AppKeyCode::softReset: return "软重启";
++		case AppKeyCode::hardReset: return "硬重启";
++		case AppKeyCode::resetMenu: return "打开重启菜单";
+ 	};
+ 	return "";
+ }
+--- a/EmuFramework/src/EmuSystem.cc
++++ b/EmuFramework/src/EmuSystem.cc
+@@ -66,13 +66,13 @@
+ 	assume(hasGzipHeader(buff));
+ 	auto uncompSize = gzipUncompressedSize(buff);
+ 	if(expectedSize && expectedSize != uncompSize)
+-		throw std::runtime_error("Invalid state size from header");
++		throw std::runtime_error("存档头部记录的大小无效");
+ 	auto uncompArr = dynArrayForOverwrite<uint8_t>(uncompSize);
+ 	auto size = uncompressGzip(uncompArr, buff);
+ 	if(!size)
+-		throw std::runtime_error("Error uncompressing state");
++		throw std::runtime_error("存档解压失败");
+ 	if(expectedSize && size != expectedSize)
+-		throw std::runtime_error("Invalid state size");
++		throw std::runtime_error("存档大小无效");
+ 	return uncompArr;
+ }
+ 
+@@ -412,7 +412,7 @@
+ 		}
+ 		if(!io)
+ 		{
+-			throw std::runtime_error("No recognized file extensions in archive");
++			throw std::runtime_error("压缩包内没有可识别的游戏文件");
+ 		}
+ 		closeAndSetupNew(path, displayName);
+ 		contentFileName_ = originalName;
+@@ -427,17 +427,17 @@
+ 
+ void EmuSystem::throwFileReadError()
+ {
+-	throw std::runtime_error("Error reading file");
++	throw std::runtime_error("文件读取失败");
+ }
+ 
+ void EmuSystem::throwFileWriteError()
+ {
+-	throw std::runtime_error("Error writing file");
++	throw std::runtime_error("文件写入失败");
+ }
+ 
+ void EmuSystem::throwMissingContentDirError()
+ {
+-	throw std::runtime_error("This content must be opened with a folder, \"Browse For File\" isn't supported");
++	throw std::runtime_error("此游戏需要通过文件夹打开，无法使用“浏览文件”");
+ }
+ 
+ FS::PathString EmuSystem::contentDirectory(std::string_view name) const
+--- a/EmuFramework/src/gui/AudioOptionView.cc
++++ b/EmuFramework/src/gui/AudioOptionView.cc
+@@ -23,11 +23,11 @@
+ {
+ 
+ AudioOptionView::AudioOptionView(ViewAttachParams attach, EmuAudio& audio_, bool customMenu):
+-	TableView{"Audio Options", attach, item},
++	TableView{"声音设置", attach, item},
+ 	audio{audio_},
+ 	snd
+ 	{
+-		"Sound", attach,
++		"声音", attach,
+ 		audio_.isEnabled(),
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -36,7 +36,7 @@
+ 	},
+ 	soundDuringFastSlowMode
+ 	{
+-		"Sound During Fast/Slow Mode", attach,
++		"快进或慢放时播放声音", attach,
+ 		audio_.isEnabledDuringAltSpeed(),
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -48,9 +48,9 @@
+ 		{"100%", attach, {.id = 100}},
+ 		{"50%",  attach, {.id = 50}},
+ 		{"25%",  attach, {.id = 25}},
+-		{"Custom Value", attach, [this](const Input::Event &e)
+-			{
+-				pushAndShowNewCollectValueRangeInputView<int, 0, 125>(attachParams(), e, "Input 0 to 125", "",
++		{"自定义数值", attach, [this](const Input::Event &e)
++			{
++				pushAndShowNewCollectValueRangeInputView<int, 0, 125>(attachParams(), e, "输入 0～125", "",
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						audio.setMaxVolume(val);
+@@ -64,7 +64,7 @@
+ 	},
+ 	soundVolume
+ 	{
+-		"Volume", attach,
++		"音量", attach,
+ 		MenuId{audio_.maxVolume()},
+ 		soundVolumeItem,
+ 		{
+@@ -88,7 +88,7 @@
+ 	},
+ 	soundBuffers
+ 	{
+-		"Buffer Size In Frames", attach,
++		"缓冲帧数", attach,
+ 		MenuId{audio_.soundBuffers},
+ 		soundBuffersItem,
+ 		{
+@@ -97,7 +97,7 @@
+ 	},
+ 	addSoundBuffersOnUnderrun
+ 	{
+-		"Auto-increase Buffer Size", attach,
++		"自动增加缓冲大小", attach,
+ 		audio_.addSoundBuffersOnUnderrunSetting,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -109,7 +109,7 @@
+ 		[&]
+ 		{
+ 			decltype(audioRateItem) items;
+-			items.emplace_back("Device Native", attach, [this](View &view)
++			items.emplace_back("设备默认", attach, [this](View &view)
+ 			{
+ 				audio.setRate(0);
+ 				audioRate.setSelected(MenuId{audio.rate()}, view);
+@@ -127,13 +127,13 @@
+ 	},
+ 	audioRate
+ 	{
+-		"Sound Rate", attach,
++		"采样率", attach,
+ 		MenuId{audio_.rate()},
+ 		audioRateItem
+ 	},
+ 	audioSoloMix
+ 	{
+-		"Mix With Other Apps", attach,
++		"与其他应用混音", attach,
+ 		!audio_.manager.soloMix(),
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -145,7 +145,7 @@
+ 		[this]()
+ 		{
+ 			ApiItemContainer items{};
+-			items.emplace_back("Auto", attachParams(), [this](View &view)
++			items.emplace_back("自动", attachParams(), [this](View &view)
+ 			{
+ 				audio.setOutputAPI(Audio::Api::DEFAULT);
+ 				doIfUsed(api, [&](auto &api){ api.setSelected(MenuId{audio.manager.makeValidAPI()}); });
+@@ -164,7 +164,7 @@
+ 	},
+ 	api
+ 	{
+-		"Audio Driver", attach,
++		"音频驱动", attach,
+ 		MenuId{audio_.manager.makeValidAPI(audio_.outputAPI())},
+ 		apiItem
+ 	}
+--- a/EmuFramework/src/gui/AutosaveSlotView.cc
++++ b/EmuFramework/src/gui/AutosaveSlotView.cc
+@@ -45,21 +45,21 @@
+ 		slotName{slotName_},
+ 		rename
+ 		{
+-			"Rename", attach,
++			"重命名", attach,
+ 			[this](const Input::Event &e)
+ 			{
+ 				pushAndShowNewCollectValueInputView<const char*>(attachParams(), e,
+-					"Input name", slotName,
++					"输入名称", slotName,
+ 					[this](CollectTextInputView &, auto str)
+ 					{
+ 						if(appContext().fileUriExists(system().contentLocalSaveDirectory(str)))
+ 						{
+-							app().postErrorMessage("A save slot with that name already exists");
++							app().postErrorMessage("已存在同名存档槽");
+ 							return false;
+ 						}
+ 						if(!app().autosaveManager.renameSlot(slotName, str))
+ 						{
+-							app().postErrorMessage("Error renaming save slot");
++							app().postErrorMessage("存档槽重命名失败");
+ 							return false;
+ 						}
+ 						srcView.updateItem(slotName, str);
+@@ -70,15 +70,15 @@
+ 		},
+ 		remove
+ 		{
+-			"Delete", attach,
++			"删除", attach,
+ 			[this](const Input::Event &e)
+ 			{
+ 				if(slotName == app().autosaveManager.slotName())
+ 				{
+-					app().postErrorMessage("Can't delete the currently active save slot");
++					app().postErrorMessage("无法删除当前正在使用的存档槽");
+ 					return;
+ 				}
+-				pushAndShowModal(makeView<YesNoAlertView>("Really delete this save slot?",
++				pushAndShowModal(makeView<YesNoAlertView>("确定删除此存档槽？",
+ 					YesNoAlertView::Delegates
+ 					{
+ 						.onYes = [this]
+@@ -103,7 +103,7 @@
+ 
+ ManageAutosavesView::ManageAutosavesView(ViewAttachParams attach, AutosaveSlotView &srcView,
+ 	const std::vector<SlotTextMenuItem> &items):
+-	TableView{"Manage Save Slots", attach, extraSlotItems},
++	TableView{"管理存档槽", attach, extraSlotItems},
+ 	srcView{srcView}
+ {
+ 	extraSlotItems.reserve(items.size());
+@@ -120,7 +120,7 @@
+ {
+ 	auto desc = app.appContext().fileUriFormatLastWriteTimeLocal(app.autosaveManager.statePath(saveName));
+ 	if(desc.empty())
+-		desc = "No saved state";
++		desc = "暂无存档";
+ 	return desc;
+ }
+ 
+@@ -143,23 +143,23 @@
+ }
+ 
+ AutosaveSlotView::AutosaveSlotView(ViewAttachParams attach):
+-	TableView{"Autosave Slot", attach, menuItems},
++	TableView{"自动存档槽", attach, menuItems},
+ 	newSlot
+ 	{
+-		"Create New Save Slot", attach, [this](const Input::Event &e)
++		"新建存档槽", attach, [this](const Input::Event &e)
+ 		{
+ 			pushAndShowNewCollectValueInputView<const char*>(attachParams(), e,
+-				"Save Slot Name", "", [this](CollectTextInputView &, auto str_)
++				"存档槽名称", "", [this](CollectTextInputView &, auto str_)
+ 			{
+ 				std::string_view name{str_};
+ 				if(appContext().fileUriExists(app().system().contentLocalSaveDirectory(name)))
+ 				{
+-					app().postErrorMessage("A save slot with that name already exists");
++					app().postErrorMessage("已存在同名存档槽");
+ 					return false;
+ 				}
+ 				if(!app().autosaveManager.setSlot(name))
+ 				{
+-					app().postErrorMessage("Error creating save slot");
++					app().postErrorMessage("创建存档槽失败");
+ 					return false;
+ 				}
+ 				app().showEmulation();
+@@ -170,17 +170,17 @@
+ 	},
+ 	manageSlots
+ 	{
+-		"Manage Save Slots", attach, [this](const Input::Event &e)
++		"管理存档槽", attach, [this](const Input::Event &e)
+ 		{
+ 			if(extraSlotItems.empty())
+ 			{
+-				app().postMessage("No extra save slots exist");
++				app().postMessage("暂无额外存档槽");
+ 				return;
+ 			}
+ 			pushAndShow(makeView<ManageAutosavesView>(*this, extraSlotItems), e);
+ 		}
+ 	},
+-	actions{"Actions", attach}
++	actions{"操作", attach}
+ {
+ 	refreshSlots();
+ 	loadItems();
+@@ -190,7 +190,7 @@
+ {
+ 	mainSlot =
+ 	{
+-		std::format("Main: {}", slotDescription(app(), "")),
++		std::format("主存档：{}", slotDescription(app(), "")),
+ 		attachParams(), [this]()
+ 		{
+ 			if(app().autosaveManager.setSlot(""))
+@@ -224,7 +224,7 @@
+ 	}, {.test = true});
+ 	noSaveSlot =
+ 	{
+-		"No Save",
++		"不存档",
+ 		attachParams(), [this]()
+ 		{
+ 			if(app().autosaveManager.setSlot(noAutosaveName))
+--- a/EmuFramework/src/gui/BundledGamesView.cc
++++ b/EmuFramework/src/gui/BundledGamesView.cc
+@@ -27,7 +27,7 @@
+ BundledGamesView::BundledGamesView(ViewAttachParams attach):
+ 	TableView
+ 	{
+-		"Bundled Content",
++		"附带游戏",
+ 		attach,
+ 		game
+ 	},
+--- a/EmuFramework/src/gui/ButtonConfigView.cc
++++ b/EmuFramework/src/gui/ButtonConfigView.cc
+@@ -62,10 +62,10 @@
+ 	rootIMView{rootIMView_},
+ 	reset
+ 	{
+-		"Unbind All", attach,
++		"清除全部按键绑定", attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShowModal(makeView<YesNoAlertView>("Really unbind all keys in this category?",
++			pushAndShowModal(makeView<YesNoAlertView>("确定清除此分类的全部按键绑定？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -82,10 +82,10 @@
+ 	},
+ 	resetDefaults
+ 	{
+-		"Reset Defaults", attach,
++		"恢复默认设置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShowModal(makeView<YesNoAlertView>("Really reset all keys in this category to defaults?",
++			pushAndShowModal(makeView<YesNoAlertView>("确定恢复此分类的默认按键设置？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -190,8 +190,8 @@
+ 	if(pointerUIIsInit())
+ 		return;
+ 	log.info("init pointer UI elements");
+-	unbind = {renderer().mainTask, "Unbind", &defaultFace()};
+-	cancel = {renderer().mainTask, "Cancel", &defaultFace()};
++	unbind = {renderer().mainTask, "解除绑定", &defaultFace()};
++	cancel = {renderer().mainTask, "取消", &defaultFace()};
+ 	unbindB.x2 = 1;
+ }
+ 
+@@ -265,7 +265,7 @@
+ 					{
+ 						savedDev = d;
+ 						app().postMessage(7, false,
+-							std::format("You pushed a key from device:\n{}\nPush another from it to open its config menu",
++							std::format("检测到设备按键：\n{}\n再按一次该设备按键即可打开设置",
+ 							inputDevData(*d).displayName));
+ 						postDraw();
+ 					}
+@@ -327,9 +327,9 @@
+ void ButtonConfigSetView::onAddedToController(ViewController *, const Input::Event &e)
+ {
+ 	if(e.motionEvent())
+-		text.resetString(std::format("Push up to 3 keys, release any to set:\n{}", actionStr));
++		text.resetString(std::format("最多按住三个按键，松开任意键完成设置：\n{}", actionStr));
+ 	else
+-		text.resetString(std::format("Push up to 3 keys, release any to set:\n{}\n\nTo unbind:\nQuickly push [Left] key twice in previous menu", actionStr));
++		text.resetString(std::format("最多按住三个按键，松开任意键完成设置：\n{}\n\n解除绑定：\n在上一菜单快速按两次方向左键", actionStr));
+ 	if(e.motionEvent())
+ 	{
+ 		initPointerUI();
+--- a/EmuFramework/src/gui/CPUAffinityView.cc
++++ b/EmuFramework/src/gui/CPUAffinityView.cc
+@@ -21,16 +21,16 @@
+ {
+ 
+ CPUAffinityView::CPUAffinityView(ViewAttachParams attach, int cpuCount):
+-	TableView{"Configure CPU Affinity", attach, menuItems},
++	TableView{"处理器核心分配", attach, menuItems},
+ 	affinityModeItems
+ 	{
+-		{"Auto (Use only performance cores or hints for low latency)", attach, {.id = CPUAffinityMode::Auto}},
+-		{"Any (Use any core even if it increases latency)",            attach, {.id = CPUAffinityMode::Any}},
+-		{"Manual (Use cores set in previous menu)",                    attach, {.id = CPUAffinityMode::Manual}},
++		{"自动（优先使用高性能核心）", attach, {.id = CPUAffinityMode::Auto}},
++		{"任意核心（可能增加延迟）",            attach, {.id = CPUAffinityMode::Any}},
++		{"手动（使用上一菜单指定的核心）",                    attach, {.id = CPUAffinityMode::Manual}},
+ 	},
+ 	affinityMode
+ 	{
+-		"CPU Affinity Mode", attach,
++		"处理器核心分配模式", attach,
+ 		MenuId{app().cpuAffinityMode.value()},
+ 		affinityModeItems,
+ 		{
+@@ -42,7 +42,7 @@
+ 			.defaultItemOnSelect = [this](TextMenuItem &item) { app().cpuAffinityMode = CPUAffinityMode(item.id.val); }
+ 		},
+ 	},
+-	cpusHeading{"Manual CPU Affinity", attach}
++	cpusHeading{"手动选择处理器核心", attach}
+ {
+ 	menuItems.emplace_back(&affinityMode);
+ 	menuItems.emplace_back(&cpusHeading);
+@@ -53,7 +53,7 @@
+ 			{
+ 				auto freq = appContext().maxCPUFrequencyKHz(i);
+ 				if(!freq)
+-					return std::format("{} (Offline)", i);
++					return std::format("{}（离线）", i);
+ 				return std::format("{} ({}MHz)", i, freq / 1000);
+ 			}(),
+ 			attach, app().cpuAffinity(i),
+--- a/EmuFramework/src/gui/EmuView.cc
++++ b/EmuFramework/src/gui/EmuView.cc
+@@ -130,13 +130,13 @@
+ 	auto frameDuration = duration_cast<Milliseconds>(stats.endOfFrame - stats.startOfFrame);
+ 	auto clockHz = emuScreen.frameTimerRate().hz();
+ 	frameTimingStatsStr.clear();
+-	std::format_to(std::back_inserter(frameTimingStatsStr), "Frame Timing Stats\n\n"
+-		"Screen: {:g}Hz\n"
+-		"Clock: {:g}Hz\n"
+-		"Input: {:g}Hz\n"
+-		"Output: {:g}Hz\n"
+-		"Delta Time: {} ({:.2f}Hz)\n"
+-		"Frame Time: {}",
++	std::format_to(std::back_inserter(frameTimingStatsStr), "帧时序统计\n\n"
++		"屏幕：{:g}Hz\n"
++		"时钟：{:g}Hz\n"
++		"输入：{:g}Hz\n"
++		"输出：{:g}Hz\n"
++		"时间差：{}（{:.2f}Hz）\n"
++		"帧时间：{}",
+ 		emuScreen.frameRate().hz(), clockHz,
+ 		viewStats.inputRate.hz(), viewStats.outputRate.hz(),
+ 		deltaDurationMS, toHz(deltaDuration), frameDuration);
+@@ -146,7 +146,7 @@
+ 		auto emulationTime = duration_cast<Milliseconds>(stats.waitForPresent - stats.startOfEmulation);
+ 		auto presentTime = duration_cast<Milliseconds>(stats.endOfFrame - SteadyClockTimePoint{stats.waitForPresent});
+ 		frameTimingStatsStr += std::format("\nCallback/Emulate/Present: {} {} {}\n"
+-			"Missed Frames: {}",
++			"丢失帧数：{}",
+ 			callbackOverhead, emulationTime, presentTime, int(stats.missedFrameCallbacks));
+ 	}
+ 	updateStatsDisplay();
+@@ -158,12 +158,12 @@
+ 	if(!showAudioStats)
+ 		return;
+ 	audioStatsStr.clear();
+-	std::format_to(std::back_inserter(audioStatsStr), "Audio Stats\n\n"
+-		"Underruns:{}\n"
+-		"Overruns:{}\n"
+-		"Callbacks per second:{}\n"
+-		"Frames per callback:{:g}\n"
+-		"Total frames:{}",
++	std::format_to(std::back_inserter(audioStatsStr), "声音统计\n\n"
++		"缓冲不足：{}\n"
++		"缓冲溢出：{}\n"
++		"每秒回调：{}\n"
++		"每次回调帧数：{:g}\n"
++		"总帧数：{}",
+ 		stats.underruns, stats.overruns, stats.callbacks, stats.avgCallbackFrames, stats.frames);
+ 	updateStatsDisplay();
+ 	placeStats();
+--- a/EmuFramework/src/gui/EmuViewController.cc
++++ b/EmuFramework/src/gui/EmuViewController.cc
+@@ -283,7 +283,7 @@
+ 
+ void EmuViewController::popToSystemActionsMenu()
+ {
+-	viewStack.popTo(viewStack.viewIdx("System Actions"));
++	viewStack.popTo(viewStack.viewIdx("游戏操作"));
+ }
+ 
+ void EmuViewController::postDrawToEmuWindows()
+@@ -409,7 +409,7 @@
+ void EmuViewController::showSystemActionsView(ViewAttachParams attach, const Input::Event &e)
+ {
+ 	app().showUI();
+-	if(!viewStack.contains("System Actions"))
++	if(!viewStack.contains("游戏操作"))
+ 	{
+ 		viewStack.pushAndShow(app().makeView(attach, EmuApp::ViewID::SYSTEM_ACTIONS), e);
+ 	}
+@@ -429,7 +429,7 @@
+ void EmuViewController::onSystemClosed()
+ {
+ 	viewStack.navView()->showRightBtn(false);
+-	if(int idx = viewStack.viewIdx("System Actions");
++	if(int idx = viewStack.viewIdx("游戏操作");
+ 		idx > 0)
+ 	{
+ 		// pop to menu below System Actions
+--- a/EmuFramework/src/gui/FilePathOptionView.cc
++++ b/EmuFramework/src/gui/FilePathOptionView.cc
+@@ -29,35 +29,35 @@
+ 	if(savePathStr.size())
+ 	{
+ 		if(savePathStr == optionSavePathDefaultToken)
+-			return "App Folder";
++			return "应用文件夹";
+ 		else
+ 			return ctx.fileUriDisplayName(savePathStr);
+ 	}
+ 	else
+ 	{
+-		return "Content Folder";
++		return "游戏文件夹";
+ 	}
+ }
+ 
+ static auto savesMenuName(ApplicationContext ctx, std::string_view savePath)
+ {
+-	return std::format("Saves: {}", savePathStrToDisplayName(ctx, savePath));
++	return std::format("存档：{}", savePathStrToDisplayName(ctx, savePath));
+ }
+ 
+ static auto screenshotsMenuName(ApplicationContext ctx, std::string_view userPath)
+ {
+-	return std::format("Screenshots: {}", userPathToDisplayName(ctx, userPath));
++	return std::format("截图：{}", userPathToDisplayName(ctx, userPath));
+ }
+ 
+ FilePathOptionView::FilePathOptionView(ViewAttachParams attach, bool customMenu):
+-	TableView{"File Path Options", attach, item},
++	TableView{"文件路径设置", attach, item},
+ 	savePath
+ 	{
+ 		savesMenuName(appContext(), system().userSaveDirectory()), attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			auto multiChoiceView = makeViewWithName<TextTableView>("Saves", 4);
+-			multiChoiceView->appendItem("Select Folder",
++			auto multiChoiceView = makeViewWithName<TextTableView>("存档", 4);
++			multiChoiceView->appendItem("选择文件夹",
+ 				[this](const Input::Event &e)
+ 				{
+ 					auto fPicker = makeView<FilePicker>(FSPicker::Mode::DIR, NameFilterFunc{}, e);
+@@ -69,7 +69,7 @@
+ 						{
+ 							if(!hasWriteAccessToDir(path))
+ 							{
+-								app().postErrorMessage("This folder lacks write access");
++								app().postErrorMessage("没有此文件夹的写入权限");
+ 								return;
+ 							}
+ 							system().setUserSaveDirectory(path);
+@@ -80,26 +80,26 @@
+ 						});
+ 					pushAndShowModal(std::move(fPicker), e);
+ 				});
+-			multiChoiceView->appendItem("Same As Content",
++			multiChoiceView->appendItem("与游戏文件夹相同",
+ 				[this](View &view)
+ 				{
+ 					system().setUserSaveDirectory("");
+ 					onSavePathChange("");
+ 					view.dismiss();
+ 				});
+-			multiChoiceView->appendItem("App Folder",
++			multiChoiceView->appendItem("应用文件夹",
+ 				[this](View &view)
+ 				{
+ 					system().setUserSaveDirectory(optionSavePathDefaultToken);
+ 					onSavePathChange(optionSavePathDefaultToken);
+ 					view.dismiss();
+ 				});
+-			multiChoiceView->appendItem("Legacy Game Data Folder",
++			multiChoiceView->appendItem("旧版游戏数据文件夹",
+ 				[this](View&, const Input::Event &e)
+ 				{
+ 					pushAndShowModal(makeView<YesNoAlertView>(
+-						std::format("Please select the \"Game Data/{}\" folder from an old version of the app to use its existing saves "
+-							"and convert it to a regular save path (this is only needed once)", system().shortSystemName()),
++						std::format("请选择旧版应用的“Game Data/{}”文件夹，以使用已有存档，"
++							"并转换为常规存档路径（仅需操作一次）", system().shortSystemName()),
+ 						YesNoAlertView::Delegates
+ 						{
+ 							.onYes = [this](const Input::Event &e)
+@@ -112,12 +112,12 @@
+ 										auto ctx = appContext();
+ 										if(!hasWriteAccessToDir(path))
+ 										{
+-											app().postErrorMessage("This folder lacks write access");
++											app().postErrorMessage("没有此文件夹的写入权限");
+ 											return;
+ 										}
+ 										if(ctx.fileUriDisplayName(path) != system().shortSystemName())
+ 										{
+-											app().postErrorMessage(std::format("Please select the {} folder", system().shortSystemName()));
++											app().postErrorMessage(std::format("请选择 {} 文件夹", system().shortSystemName()));
+ 											return;
+ 										}
+ 										EmuApp::updateLegacySavePath(ctx, path);
+@@ -140,7 +140,7 @@
+ 		screenshotsMenuName(appContext(), app().userScreenshotPath), attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShow(makeViewWithName<UserPathSelectView>("Screenshots", app().screenshotDirectory(),
++			pushAndShow(makeViewWithName<UserPathSelectView>("截图", app().screenshotDirectory(),
+ 				[this](CStringView path)
+ 				{
+ 					log.info("set screenshots path:{}", path);
+@@ -166,7 +166,7 @@
+ {
+ 	if(path == optionSavePathDefaultToken)
+ 	{
+-		app().postMessage(4, false, std::format("App Folder:\n{}", system().fallbackSaveDirectory()));
++		app().postMessage(4, false, std::format("应用文件夹：\n{}", system().fallbackSaveDirectory()));
+ 	}
+ 	savePath.compile(savesMenuName(appContext(), path));
+ }
+--- a/EmuFramework/src/gui/FilePicker.cc
++++ b/EmuFramework/src/gui/FilePicker.cc
+@@ -68,7 +68,7 @@
+ 	picker->setOnSelectPath(
+ 		[&app](FSPicker &picker, CStringView path, std::string_view displayName, const Input::Event &e)
+ 		{
+-			app.postMessage("Running benchmark...");
++			app.postMessage("正在进行性能测试……");
+ 			app.createSystemWithMedia({}, path, displayName, e, {}, picker.attachParams(),
+ 				[&app](const Input::Event &)
+ 				{
+--- a/EmuFramework/src/gui/FrameTimingView.cc
++++ b/EmuFramework/src/gui/FrameTimingView.cc
+@@ -24,26 +24,26 @@
+ {
+ 	auto opt = mgr.frameRateOption(vidSys);
+ 	if(opt == OutputTimingManager::autoOption)
+-		return "Auto";
++		return "自动";
+ 	else if(opt == OutputTimingManager::originalOption)
+-		return "Original";
++		return "原始";
+ 	else
+ 		return std::format("{:g}Hz", toHz(opt));
+ }
+ 
+ FrameTimingView::FrameTimingView(ViewAttachParams attach):
+-	TableView{"Frame Timing Options", attach, item},
++	TableView{"帧时序设置", attach, item},
+ 	frameIntervalItem
+ 	{
+-		{"Full (No Skip)", attach, {.id = 0}},
+-		{"Full",           attach, {.id = 1}},
++		{"完整帧率（不跳帧）", attach, {.id = 0}},
++		{"完整",           attach, {.id = 1}},
+ 		{"1/2",            attach, {.id = 2}},
+ 		{"1/3",            attach, {.id = 3}},
+ 		{"1/4",            attach, {.id = 4}},
+ 	},
+ 	frameInterval
+ 	{
+-		"Frame Rate Target", attach,
++		"目标帧率", attach,
+ 		MenuId{app().frameInterval},
+ 		frameIntervalItem,
+ 		MultiChoiceMenuItem::Config
+@@ -53,23 +53,23 @@
+ 	},
+ 	frameRateItems
+ 	{
+-		{"Auto (Match screen when rates are similar)", attach,
++		{"自动（接近屏幕刷新率时匹配）", attach,
+ 			[this]
+ 			{
+ 				onFrameRateChange(activeVideoSystem, OutputTimingManager::autoOption);
+ 			}, {.id = OutputTimingManager::autoOption.count()}
+ 		},
+-		{"Original (Use emulated system's rate)", attach,
++		{"原始（使用游戏主机的帧率）", attach,
+ 			[this]
+ 			{
+ 				onFrameRateChange(activeVideoSystem, OutputTimingManager::originalOption);
+ 			}, {.id = OutputTimingManager::originalOption.count()}
+ 		},
+-		{"Custom Rate", attach,
++		{"自定义速率", attach,
+ 			[this](const Input::Event &e)
+ 			{
+ 				pushAndShowNewCollectValueInputView<std::pair<double, double>>(attachParams(), e,
+-					"Input decimal or fraction", "",
++					"输入小数或分数", "",
+ 					[this](CollectTextInputView&, auto val)
+ 					{
+ 						if(onFrameRateChange(activeVideoSystem, fromSeconds<SteadyClockDuration>(val.second / val.first)))
+@@ -90,7 +90,7 @@
+ 	},
+ 	frameRate
+ 	{
+-		"Input Rate", attach,
++		"输入速率", attach,
+ 		app().outputTimingManager.frameRateOptionAsMenuId(VideoSystem::NATIVE_NTSC),
+ 		frameRateItems,
+ 		{
+@@ -108,7 +108,7 @@
+ 	},
+ 	frameRatePAL
+ 	{
+-		"Input Rate (PAL)", attach,
++		"输入速率（PAL）", attach,
+ 		app().outputTimingManager.frameRateOptionAsMenuId(VideoSystem::PAL),
+ 		frameRateItems,
+ 		{
+@@ -126,13 +126,13 @@
+ 	},
+ 	frameTimingStats
+ 	{
+-		"Show Frame Timing Stats", attach,
++		"显示帧时序统计", attach,
+ 		app().showFrameTimingStats,
+ 		[this](BoolMenuItem &item) { app().showFrameTimingStats = item.flipBoolValue(*this); }
+ 	},
+ 	lowLatencyVideo
+ 	{
+-		"Low Latency Mode", attach,
++		"低延迟模式", attach,
+ 		app().lowLatencyVideo,
+ 		[this](BoolMenuItem& item) { app().setLowLatencyVideo(item.flipBoolValue(*this)); }
+ 	},
+@@ -141,18 +141,18 @@
+ 		[&]()
+ 		{
+ 			StaticArrayList<TextMenuItem, maxFrameClockItems> frameClockItems;
+-			frameClockItems.emplace_back("Auto", attach, MenuItem::Config{.id = FrameClockSource::Unset});
++			frameClockItems.emplace_back("自动", attach, MenuItem::Config{.id = FrameClockSource::Unset});
+ 			if(app().emuWindow().supportsFrameClockSource(FrameClockSource::Screen))
+-				frameClockItems.emplace_back("Screen (For standard displays)", attach, MenuItem::Config{.id = FrameClockSource::Screen});
++				frameClockItems.emplace_back("屏幕（适用于常规显示器）", attach, MenuItem::Config{.id = FrameClockSource::Screen});
+ 			if(app().emuWindow().supportsFrameClockSource(FrameClockSource::Renderer))
+-				frameClockItems.emplace_back("Renderer (For drivers with double buffering)", attach, MenuItem::Config{.id = FrameClockSource::Renderer});
+-			frameClockItems.emplace_back("Timer (For VRR displays)", attach, MenuItem::Config{.id = FrameClockSource::Timer});
++				frameClockItems.emplace_back("渲染器（适用于双缓冲驱动）", attach, MenuItem::Config{.id = FrameClockSource::Renderer});
++			frameClockItems.emplace_back("计时器（适用于可变刷新率屏幕）", attach, MenuItem::Config{.id = FrameClockSource::Timer});
+ 			return frameClockItems;
+ 		}()
+ 	},
+ 	frameClock
+ 	{
+-		"Frame Clock", attach,
++		"帧时钟", attach,
+ 		MenuId{FrameClockSource(app().frameClockSource)},
+ 		frameClockItems,
+ 		MultiChoiceMenuItem::Config
+@@ -171,13 +171,13 @@
+ 	},
+ 	outputRateModeItems
+ 	{
+-		{"Auto",                                     attach, MenuItem::Config{.id = OutputFrameRateMode::Auto}},
+-		{"Detect (Calculate rate during emulation)", attach, MenuItem::Config{.id = OutputFrameRateMode::Detect}},
+-		{"Screen (Use reported rate directly)",      attach, MenuItem::Config{.id = OutputFrameRateMode::Screen}},
++		{"自动",                                     attach, MenuItem::Config{.id = OutputFrameRateMode::Auto}},
++		{"检测（模拟过程中计算速率）", attach, MenuItem::Config{.id = OutputFrameRateMode::Detect}},
++		{"屏幕（直接使用报告的速率）",      attach, MenuItem::Config{.id = OutputFrameRateMode::Screen}},
+ 	},
+ 	outputRateMode
+ 	{
+-		"Output Rate", attach,
++		"输出速率", attach,
+ 		MenuId{OutputFrameRateMode(app().outputFrameRateMode)},
+ 		outputRateModeItems,
+ 		MultiChoiceMenuItem::Config
+@@ -195,20 +195,20 @@
+ 	},
+ 	presentModeItems
+ 	{
+-		{"Auto",                              attach, MenuItem::Config{.id = Gfx::PresentMode::Auto}},
+-		{"Immediate (For VRR/VSync off use)", attach, MenuItem::Config{.id = Gfx::PresentMode::Immediate}},
+-		{"Queued (For standard use)",         attach, MenuItem::Config{.id = Gfx::PresentMode::FIFO}},
++		{"自动",                              attach, MenuItem::Config{.id = Gfx::PresentMode::Auto}},
++		{"立即（可变刷新率或关闭垂直同步）", attach, MenuItem::Config{.id = Gfx::PresentMode::Immediate}},
++		{"队列（常规使用）",         attach, MenuItem::Config{.id = Gfx::PresentMode::FIFO}},
+ 	},
+ 	presentMode
+ 	{
+-		"Present Mode", attach,
++		"呈现模式", attach,
+ 		MenuId{Gfx::PresentMode(app().presentMode)},
+ 		presentModeItems,
+ 		MultiChoiceMenuItem::Config
+ 		{
+ 			.onSetDisplayString = [this](auto, Gfx::Text& t)
+ 			{
+-				t.resetString(renderer().evalPresentMode(app().emuWindow(), app().presentMode) == Gfx::PresentMode::FIFO ? "Queued" : "Immediate");
++				t.resetString(renderer().evalPresentMode(app().emuWindow(), app().presentMode) == Gfx::PresentMode::FIFO ? "队列" : "立即");
+ 				return true;
+ 			},
+ 			.defaultItemOnSelect = [this](TextMenuItem &item)
+@@ -222,7 +222,7 @@
+ 		[&]
+ 		{
+ 			std::vector<TextMenuItem> items;
+-			items.emplace_back("Off", attach, [this]() { app().overrideScreenFrameRate = 0; }, MenuItem::Config{.id = 0});
++			items.emplace_back("关闭", attach, [this]() { app().overrideScreenFrameRate = 0; }, MenuItem::Config{.id = 0});
+ 			for(auto rate : app().emuScreen().supportedFrameRates())
+ 			{
+ 				doIfUsed(screenFrameRateItems, [&]([[maybe_unused]] auto& _)
+@@ -240,17 +240,17 @@
+ 	},
+ 	screenFrameRate
+ 	{
+-		"Override Screen Frame Rate", attach,
++		"指定屏幕刷新率", attach,
+ 		std::bit_cast<MenuId>(float(app().overrideScreenFrameRate)),
+ 		screenFrameRateItems
+ 	},
+ 	blankFrameInsertion
+ 	{
+-		"Allow Blank Frame Insertion", attach,
++		"允许插入黑帧", attach,
+ 		app().allowBlankFrameInsertion,
+ 		[this](BoolMenuItem &item) { app().allowBlankFrameInsertion = item.flipBoolValue(*this); }
+ 	},
+-	advancedHeading{"Advanced", attach}
++	advancedHeading{"高级", attach}
+ {
+ 	loadStockItems();
+ }
+@@ -280,7 +280,7 @@
+ {
+ 	if(!app().outputTimingManager.setFrameRateOption(vidSys, d))
+ 	{
+-		app().postMessage(4, true, std::format("{:g}Hz not in valid range", toHz(d)));
++		app().postMessage(4, true, std::format("{:g}Hz 超出有效范围", toHz(d)));
+ 		return false;
+ 	}
+ 	return true;
+--- a/EmuFramework/src/gui/GUIOptionView.cc
++++ b/EmuFramework/src/gui/GUIOptionView.cc
+@@ -21,16 +21,16 @@
+ {
+ 
+ static constexpr bool USE_MOBILE_ORIENTATION_NAMES = Config::envIsAndroid || Config::envIsIOS;
+-static const char *landscapeName = USE_MOBILE_ORIENTATION_NAMES ? "Landscape" : "90° Left";
+-static const char *landscape2Name = USE_MOBILE_ORIENTATION_NAMES ? "Landscape 2" : "90° Right";
+-static const char *portraitName = USE_MOBILE_ORIENTATION_NAMES ? "Portrait" : "Standard";
+-static const char *portrait2Name = USE_MOBILE_ORIENTATION_NAMES ? "Portrait 2" : "Upside Down";
++static const char *landscapeName = USE_MOBILE_ORIENTATION_NAMES ? "横屏" : "向左旋转 90°";
++static const char *landscape2Name = USE_MOBILE_ORIENTATION_NAMES ? "反向横屏" : "向右旋转 90°";
++static const char *portraitName = USE_MOBILE_ORIENTATION_NAMES ? "竖屏" : "标准";
++static const char *portrait2Name = USE_MOBILE_ORIENTATION_NAMES ? "反向竖屏" : "旋转 180°";
+ 
+ GUIOptionView::GUIOptionView(ViewAttachParams attach, bool customMenu):
+-	TableView{"GUI Options", attach, item},
++	TableView{"界面设置", attach, item},
+ 	pauseUnfocused
+ 	{
+-		"Pause if unfocused", attach,
++		"失去焦点时暂停", attach,
+ 		app().pauseUnfocused,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -48,10 +48,10 @@
+ 		{"8",  attach, {.id = 8000}},
+ 		{"9",  attach, {.id = 9000}},
+ 		{"10", attach, {.id = 10000}},
+-		{"Custom Value", attach,
++		{"自定义数值", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowNewCollectValueRangeInputView<float, 2, 10>(attachParams(), e, "Input 2.0 to 10.0", "",
++				pushAndShowNewCollectValueRangeInputView<float, 2, 10>(attachParams(), e, "输入 2.0～10.0", "",
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						int scaledIntVal = val * 1000.0;
+@@ -66,7 +66,7 @@
+ 	},
+ 	fontSize
+ 	{
+-		"Font Size", attach,
++		"字体大小", attach,
+ 		MenuId{app().fontSize},
+ 		fontSizeItem,
+ 		{
+@@ -80,7 +80,7 @@
+ 	},
+ 	notificationIcon
+ 	{
+-		"Suspended App Icon", attach,
++		"后台应用图标", attach,
+ 		app().showsNotificationIcon,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -89,13 +89,13 @@
+ 	},
+ 	statusBarItem
+ 	{
+-		{"Off",    attach, MenuItem::Config{.id = InEmuTristate::Off}},
+-		{"In Emu", attach, MenuItem::Config{.id = InEmuTristate::InEmu}},
+-		{"On",     attach, MenuItem::Config{.id = InEmuTristate::On}}
++		{"关闭",    attach, MenuItem::Config{.id = InEmuTristate::Off}},
++		{"游戏中", attach, MenuItem::Config{.id = InEmuTristate::InEmu}},
++		{"开启",     attach, MenuItem::Config{.id = InEmuTristate::On}}
+ 	},
+ 	statusBar
+ 	{
+-		"Hide Status Bar", attach,
++		"隐藏状态栏", attach,
+ 		MenuId(InEmuTristate(app().hidesStatusBar.value())),
+ 		statusBarItem,
+ 		MultiChoiceMenuItem::Config
+@@ -105,13 +105,13 @@
+ 	},
+ 	lowProfileOSNavItem
+ 	{
+-		{"Off",    attach, MenuItem::Config{.id = InEmuTristate::Off}},
+-		{"In Emu", attach, MenuItem::Config{.id = InEmuTristate::InEmu}},
+-		{"On",     attach, MenuItem::Config{.id = InEmuTristate::On}}
++		{"关闭",    attach, MenuItem::Config{.id = InEmuTristate::Off}},
++		{"游戏中", attach, MenuItem::Config{.id = InEmuTristate::InEmu}},
++		{"开启",     attach, MenuItem::Config{.id = InEmuTristate::On}}
+ 	},
+ 	lowProfileOSNav
+ 	{
+-		"Dim OS UI", attach,
++		"调暗系统界面", attach,
+ 		MenuId(InEmuTristate(app().lowProfileOSNav.value())),
+ 		lowProfileOSNavItem,
+ 		MultiChoiceMenuItem::Config
+@@ -121,13 +121,13 @@
+ 	},
+ 	hideOSNavItem
+ 	{
+-		{"Off",    attach, MenuItem::Config{.id = InEmuTristate::Off}},
+-		{"In Emu", attach, MenuItem::Config{.id = InEmuTristate::InEmu}},
+-		{"On",     attach, MenuItem::Config{.id = InEmuTristate::On}}
++		{"关闭",    attach, MenuItem::Config{.id = InEmuTristate::Off}},
++		{"游戏中", attach, MenuItem::Config{.id = InEmuTristate::InEmu}},
++		{"开启",     attach, MenuItem::Config{.id = InEmuTristate::On}}
+ 	},
+ 	hideOSNav
+ 	{
+-		"Hide OS Navigation", attach,
++		"隐藏系统导航栏", attach,
+ 		MenuId(InEmuTristate(app().hidesOSNav.value())),
+ 		hideOSNavItem,
+ 		MultiChoiceMenuItem::Config
+@@ -137,7 +137,7 @@
+ 	},
+ 	idleDisplayPowerSave
+ 	{
+-		"Allow Screen Timeout In Emulation", attach,
++		"游戏中允许自动息屏", attach,
+ 		app().idleDisplayPowerSave,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -146,7 +146,7 @@
+ 	},
+ 	navView
+ 	{
+-		"Title Bar", attach,
++		"标题栏", attach,
+ 		app().showsTitleBar,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -155,7 +155,7 @@
+ 	},
+ 	backNav
+ 	{
+-		"Title Back Navigation", attach,
++		"标题栏返回按钮", attach,
+ 		attach.viewManager.needsBackControl,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -166,9 +166,9 @@
+ 	},
+ 	systemActionsIsDefaultMenu
+ 	{
+-		"Default Menu", attach,
++		"默认菜单", attach,
+ 		app().systemActionsIsDefaultMenu,
+-		"Last Used", "System Actions",
++		"上次使用", "游戏操作",
+ 		[this](BoolMenuItem &item)
+ 		{
+ 			app().systemActionsIsDefaultMenu = item.flipBoolValue(*this);
+@@ -176,7 +176,7 @@
+ 	},
+ 	showBundledGames
+ 	{
+-		"Show Bundled Content", attach,
++		"显示附带游戏", attach,
+ 		app().showsBundledGames,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -185,7 +185,7 @@
+ 	},
+ 	showBluetoothScan
+ 	{
+-		"Show Bluetooth Menu Items", attach,
++		"显示蓝牙菜单项", attach,
+ 		app().showsBluetoothScan,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -194,7 +194,7 @@
+ 	},
+ 	showHiddenFiles
+ 	{
+-		"Show Hidden Files", attach,
++		"显示隐藏文件", attach,
+ 		app().showHiddenFilesInPicker,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -203,11 +203,11 @@
+ 	},
+ 	maxRecentContent
+ 	{
+-		"Max Recent Content Items", std::to_string(app().recentContent.maxRecentContent), attach,
++		"最近游戏数量上限", std::to_string(app().recentContent.maxRecentContent), attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShowNewCollectValueRangeInputView<int, 1, 100>(attachParams(), e,
+-				"Input 1 to 100", std::to_string(app().recentContent.maxRecentContent),
++				"输入 1～100", std::to_string(app().recentContent.maxRecentContent),
+ 				[this](CollectTextInputView &, auto val)
+ 				{
+ 					app().recentContent.maxRecentContent = val;
+@@ -218,11 +218,11 @@
+ 	},
+ 	orientationHeading
+ 	{
+-		"Orientation", attach
++		"屏幕方向", attach
+ 	},
+ 	menuOrientationItem
+ 	{
+-		{"Auto",         attach, {.id = Orientations{}}},
++		{"自动",         attach, {.id = Orientations{}}},
+ 		{landscapeName,  attach, {.id = Orientations{.landscapeRight = 1}}},
+ 		{landscape2Name, attach, {.id = Orientations{.landscapeLeft = 1}}},
+ 		{portraitName,   attach, {.id = Orientations{.portrait = 1}}},
+@@ -230,7 +230,7 @@
+ 	},
+ 	menuOrientation
+ 	{
+-		"In Menu", attach,
++		"菜单中", attach,
+ 		MenuId{uint8_t(app().menuOrientation.value())},
+ 		menuOrientationItem,
+ 		{
+@@ -239,7 +239,7 @@
+ 	},
+ 	emuOrientationItem
+ 	{
+-		{"Auto",         attach, {.id = Orientations{}}},
++		{"自动",         attach, {.id = Orientations{}}},
+ 		{landscapeName,  attach, {.id = Orientations{.landscapeRight = 1}}},
+ 		{landscape2Name, attach, {.id = Orientations{.landscapeLeft = 1}}},
+ 		{portraitName,   attach, {.id = Orientations{.portrait = 1}}},
+@@ -247,7 +247,7 @@
+ 	},
+ 	emuOrientation
+ 	{
+-		"In Emu", attach,
++		"游戏中", attach,
+ 		MenuId{uint8_t(app().emuOrientation.value())},
+ 		emuOrientationItem,
+ 		{
+@@ -256,7 +256,7 @@
+ 	},
+ 	layoutBehindSystemUI
+ 	{
+-		"Display Behind OS UI", attach,
++		"延伸至系统栏后方", attach,
+ 		app().doesLayoutBehindSystemUI(),
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -265,11 +265,11 @@
+ 	},
+ 	setWindowSize
+ 	{
+-		"Set Window Size", attach,
++		"设置窗口大小", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShowNewCollectValuePairRangeInputView<int, 320, 8192, 240, 8192>(attachParams(), e,
+-				"Input Width & Height", "",
++				"输入宽度和高度", "",
+ 				[this](CollectTextInputView &, auto val)
+ 				{
+ 					app().emuWindow().setSize({val.first, val.second});
+@@ -279,7 +279,7 @@
+ 	},
+ 	toggleFullScreen
+ 	{
+-		"Toggle Full Screen", attach,
++		"切换全屏", attach,
+ 		[this]{ app().emuWindow().toggleFullScreen(); }
+ 	}
+ {
+--- a/EmuFramework/src/gui/InputManagerView.cc
++++ b/EmuFramework/src/gui/InputManagerView.cc
+@@ -26,12 +26,12 @@
+ {
+ 
+ constexpr SystemLogger log{"InputManagerView"};
+-constexpr auto confirmDeleteDeviceSettingsStr = "Delete device settings from the configuration file? Any key profiles in use are kept";
+-constexpr auto confirmDeleteProfileStr = "Delete profile from the configuration file? Devices using it will revert to their default profile";
++constexpr auto confirmDeleteDeviceSettingsStr = "删除已保存的设备设置？正在使用的按键方案将保留。";
++constexpr auto confirmDeleteProfileStr = "删除此按键方案？使用此方案的设备将恢复默认方案。";
+ 
+ IdentInputDeviceView::IdentInputDeviceView(ViewAttachParams attach):
+ 	View(attach),
+-	text{attach.rendererTask, "Push a key on any input device enter its configuration menu", &defaultFace()},
++	text{attach.rendererTask, "按下输入设备的任意键以打开该设备设置", &defaultFace()},
+ 	quads{attach.rendererTask, {.size = 1}} {}
+ 
+ void IdentInputDeviceView::place()
+@@ -81,17 +81,17 @@
+ 
+ InputManagerView::InputManagerView(ViewAttachParams attach,
+ 	InputManager &inputManager_):
+-	TableView{"Key/Gamepad Input Setup", attach, item},
++	TableView{"键盘与手柄设置", attach, item},
+ 	inputManager{inputManager_},
+ 	deleteDeviceConfig
+ 	{
+-		"Delete Saved Device Settings", attach,
++		"删除已保存的设备设置", attach,
+ 		[this](TextMenuItem &item, View &, const Input::Event &e)
+ 		{
+ 			auto &savedDevConfigs = inputManager.savedDevConfigs;
+ 			if(!savedDevConfigs.size())
+ 			{
+-				app().postMessage("No saved device settings");
++				app().postMessage("没有已保存的设备设置");
+ 				return;
+ 			}
+ 			auto multiChoiceView = makeViewWithName<TextTableView>(item, savedDevConfigs.size());
+@@ -116,13 +116,13 @@
+ 	},
+ 	deleteProfile
+ 	{
+-		"Delete Saved Key Profile", attach,
++		"删除已保存的按键方案", attach,
+ 		[this](TextMenuItem &item, View &, const Input::Event &e)
+ 		{
+ 			auto &customKeyConfigs = inputManager.customKeyConfigs;
+ 			if(!customKeyConfigs.size())
+ 			{
+-				app().postMessage("No saved profiles");
++				app().postMessage("没有已保存的方案");
+ 				return;
+ 			}
+ 			auto multiChoiceView = makeViewWithName<TextTableView>(item, customKeyConfigs.size());
+@@ -148,7 +148,7 @@
+ 	},
+ 	rescanOSDevices
+ 	{
+-		"Re-scan OS Input Devices", attach,
++		"重新检测输入设备", attach,
+ 		[this]
+ 		{
+ 			appContext().enumInputDevices();
+@@ -159,12 +159,12 @@
+ 				if(e->map() == Input::Map::SYSTEM)
+ 					devices++;
+ 			}
+-			app().postMessage(2, false, std::format("{} OS devices present", devices));
++			app().postMessage(2, false, std::format("检测到 {} 个系统输入设备", devices));
+ 		}
+ 	},
+ 	identDevice
+ 	{
+-		"Auto-detect Device To Setup", attach,
++		"自动检测待设置的设备", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			auto identView = makeView<IdentInputDeviceView>();
+@@ -182,7 +182,7 @@
+ 	},
+ 	generalOptions
+ 	{
+-		"General Options", attach,
++		"通用设置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<InputManagerOptionsView>(), e);
+@@ -190,7 +190,7 @@
+ 	},
+ 	deviceListHeading
+ 	{
+-		"Individual Device Settings", attach,
++		"各设备设置", attach,
+ 	}
+ {
+ 	inputManager.onUpdateDevices = [this]()
+@@ -260,17 +260,17 @@
+ }
+ 
+ InputManagerOptionsView::InputManagerOptionsView(ViewAttachParams attach):
+-	TableView{"General Input Options", attach, item},
++	TableView{"通用输入设置", attach, item},
+ 	mogaInputSystem
+ 	{
+-		"MOGA Controller Support", attach,
++		"MOGA 手柄支持", attach,
+ 		app().mogaManagerIsActive(),
+ 		[this](BoolMenuItem &item)
+ 		{
+ 			if(!app().mogaManagerIsActive() && !appContext().packageIsInstalled("com.bda.pivot.mogapgp"))
+ 			{
+-				app().postMessage(8, "Install the MOGA Pivot app from Google Play to use your MOGA Pocket. "
+-					"For MOGA Pro or newer, set switch to mode B and pair in the Android Bluetooth settings app instead.");
++				app().postMessage(8, "使用 MOGA Pocket 需要安装 MOGA Pivot 应用。"
++					"MOGA Pro 或更新型号请切换至 B 模式，并在系统蓝牙设置中配对。");
+ 				return;
+ 			}
+ 			app().setMogaManagerActive(item.flipBoolValue(*this), true);
+@@ -278,7 +278,7 @@
+ 	},
+ 	notifyDeviceChange
+ 	{
+-		"Notify If Devices Change", attach,
++		"设备变化时通知", attach,
+ 		app().notifyOnInputDeviceChange,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -287,11 +287,11 @@
+ 	},
+ 	bluetoothHeading
+ 	{
+-		"In-app Bluetooth Options", attach,
++		"应用内蓝牙设置", attach,
+ 	},
+ 	keepBtActive
+ 	{
+-		"Keep Connections In Background", attach,
++		"后台保持连接", attach,
+ 		app().keepBluetoothActive,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -300,15 +300,15 @@
+ 	},
+ 	btScanSecsItem
+ 	{
+-		{"2secs",  attach, MenuItem::Config{.id = 2}},
+-		{"4secs",  attach, MenuItem::Config{.id = 4}},
+-		{"6secs",  attach, MenuItem::Config{.id = 6}},
+-		{"8secs",  attach, MenuItem::Config{.id = 8}},
+-		{"10secs", attach, MenuItem::Config{.id = 10}}
++		{"2 秒",  attach, MenuItem::Config{.id = 2}},
++		{"4 秒",  attach, MenuItem::Config{.id = 4}},
++		{"6 秒",  attach, MenuItem::Config{.id = 6}},
++		{"8 秒",  attach, MenuItem::Config{.id = 8}},
++		{"10 秒", attach, MenuItem::Config{.id = 10}}
+ 	},
+ 	btScanSecs
+ 	{
+-		"Scan Time", attach,
++		"扫描时长", attach,
+ 		MenuId{app().bluetoothAdapter.scanSecs},
+ 		btScanSecsItem,
+ 		MultiChoiceMenuItem::Config
+@@ -318,7 +318,7 @@
+ 	},
+ 	btScanCache
+ 	{
+-		"Cache Scan Results", attach,
++		"缓存扫描结果", attach,
+ 		app().bluetoothAdapter.useScanCache,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -327,7 +327,7 @@
+ 	},
+ 	altGamepadConfirm
+ 	{
+-		"Swap Confirm/Cancel Keys", attach,
++		"交换确认与取消按键", attach,
+ 		app().swappedConfirmKeys(),
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -383,7 +383,7 @@
+ 		[&]
+ 		{
+ 			DynArray<TextMenuItem> items{AppMeta::maxPlayers + 1uz};
+-			items[0] = {"Multiple", attach, {.id = playerIndexMulti}};
++			items[0] = {"多人", attach, {.id = playerIndexMulti}};
+ 			for(auto i: iotaCount(AppMeta::maxPlayers))
+ 			{
+ 				items[i + 1] = {playerNumStrings[i], attach, {.id = i}};
+@@ -393,7 +393,7 @@
+ 	},
+ 	player
+ 	{
+-		"Player", attach,
++		"玩家", attach,
+ 		MenuId{inputDevData(dev).devConf.savedPlayer()},
+ 		playerItems,
+ 		{
+@@ -433,20 +433,20 @@
+ 	},
+ 	renameProfile
+ 	{
+-		"Rename Profile", attach,
++		"重命名方案", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(!devConf.mutableKeyConf(inputManager))
+ 			{
+-				app().postMessage(2, "Can't rename a built-in profile");
++				app().postMessage(2, "无法重命名内置方案");
+ 				return;
+ 			}
+-			pushAndShowNewCollectValueInputView<const char*>(attachParams(), e, "Input name", devConf.keyConf(inputManager).name,
++			pushAndShowNewCollectValueInputView<const char*>(attachParams(), e, "输入名称", devConf.keyConf(inputManager).name,
+ 				[this](CollectTextInputView &, auto str)
+ 				{
+ 					if(customKeyConfigsContainName(inputManager.customKeyConfigs, str))
+ 					{
+-						app().postErrorMessage("Another profile is already using this name");
++						app().postErrorMessage("已有同名方案");
+ 						postDraw();
+ 						return false;
+ 					}
+@@ -459,21 +459,21 @@
+ 	},
+ 	newProfile
+ 	{
+-		"New Profile", attach,
++		"新建方案", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShowModal(makeView<YesNoAlertView>(
+-				"Create a new profile? All keys from the current profile will be copied over.",
++				"新建按键方案？将复制当前方案的全部按键设置。",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this](const Input::Event &e)
+ 					{
+-						pushAndShowNewCollectValueInputView<const char*>(attachParams(), e, "Input name", "",
++						pushAndShowNewCollectValueInputView<const char*>(attachParams(), e, "输入名称", "",
+ 							[this](CollectTextInputView &, auto str)
+ 							{
+ 								if(customKeyConfigsContainName(inputManager.customKeyConfigs, str))
+ 								{
+-									app().postErrorMessage("Another profile is already using this name");
++									app().postErrorMessage("已有同名方案");
+ 									return false;
+ 								}
+ 								devConf.setKeyConfCopiedFromExisting(inputManager, str);
+@@ -488,12 +488,12 @@
+ 	},
+ 	deleteProfile
+ 	{
+-		"Delete Profile", attach,
++		"删除方案", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(!devConf.mutableKeyConf(inputManager))
+ 			{
+-				app().postMessage(2, "Can't delete a built-in profile");
++				app().postMessage(2, "无法删除内置方案");
+ 				return;
+ 			}
+ 			pushAndShowModal(makeView<YesNoAlertView>(confirmDeleteProfileStr,
+@@ -515,7 +515,7 @@
+ 	},
+ 	iCadeMode
+ 	{
+-		"iCade Mode", attach,
++		"iCade 模式", attach,
+ 		inputDevData(dev).devConf.iCadeMode(),
+ 		[this](BoolMenuItem &item, const Input::Event &e)
+ 		{
+@@ -528,7 +528,7 @@
+ 				if(!item.boolValue())
+ 				{
+ 					pushAndShowModal(makeView<YesNoAlertView>(
+-						"This mode allows input from an iCade-compatible Bluetooth device, don't enable if this isn't an iCade", "Enable", "Cancel",
++						"此模式用于兼容 iCade 的蓝牙设备，其他设备请勿开启。", "启用", "取消",
+ 						YesNoAlertView::Delegates{.onYes = [this]{ confirmICadeMode(); }}), e);
+ 				}
+ 				else
+@@ -538,7 +538,7 @@
+ 	},
+ 	consumeUnboundKeys
+ 	{
+-		"Handle Unbound Keys", attach,
++		"处理未绑定按键", attach,
+ 		inputDevData(dev).devConf.shouldHandleUnboundKeys,
+ 		[this](BoolMenuItem& item)
+ 		{
+@@ -548,7 +548,7 @@
+ 	},
+ 	joystickAxisStick1Keys
+ 	{
+-		"Stick 1 as D-Pad", attach,
++		"摇杆一映射为方向键", attach,
+ 		inputDevData(dev).devConf.joystickAxesAsKeys(Input::AxisSetId::stick1),
+ 		[this](BoolMenuItem& item)
+ 		{
+@@ -558,7 +558,7 @@
+ 	},
+ 	joystickAxisStick2Keys
+ 	{
+-		"Stick 2 as D-Pad", attach,
++		"摇杆二映射为方向键", attach,
+ 		inputDevData(dev).devConf.joystickAxesAsKeys(Input::AxisSetId::stick2),
+ 		[this](BoolMenuItem& item)
+ 		{
+@@ -568,7 +568,7 @@
+ 	},
+ 	joystickAxisHatKeys
+ 	{
+-		"POV Hat as D-Pad", attach,
++		"苦力帽映射为方向键", attach,
+ 		inputDevData(dev).devConf.joystickAxesAsKeys(Input::AxisSetId::hat),
+ 		[this](BoolMenuItem& item)
+ 		{
+@@ -578,7 +578,7 @@
+ 	},
+ 	joystickAxisTriggerKeys
+ 	{
+-		"L/R Triggers as L2/R2", attach,
++		"左右扳机映射为 L2／R2", attach,
+ 		inputDevData(dev).devConf.joystickAxesAsKeys(Input::AxisSetId::triggers),
+ 		[this](BoolMenuItem& item)
+ 		{
+@@ -588,7 +588,7 @@
+ 	},
+ 	joystickAxisPedalKeys
+ 	{
+-		"Brake/Gas as L2/R2", attach,
++		"刹车油门映射为 L2／R2", attach,
+ 		inputDevData(dev).devConf.joystickAxesAsKeys(Input::AxisSetId::pedals),
+ 		[this](BoolMenuItem& item)
+ 		{
+@@ -596,12 +596,12 @@
+ 			devConf.save(inputManager);
+ 		}
+ 	},
+-	categories{"Action Categories", attach},
+-	options{"Options", attach},
+-	joystickSetup{"Joystick Axis Setup", attach},
++	categories{"操作分类", attach},
++	options{"设置", attach},
++	joystickSetup{"摇杆轴设置", attach},
+ 	devConf{inputDevData(dev).devConf}
+ {
+-	loadProfile.setName(std::format("Profile: {}", devConf.keyConf(inputManager).name));
++	loadProfile.setName(std::format("方案：{}", devConf.keyConf(inputManager).name));
+ 	renameProfile.setActive(devConf.mutableKeyConf(inputManager));
+ 	deleteProfile.setActive(devConf.mutableKeyConf(inputManager));
+ 	loadItems();
+@@ -671,7 +671,7 @@
+ void InputManagerDeviceView::onShow()
+ {
+ 	TableView::onShow();
+-	loadProfile.compile(std::format("Profile: {}", devConf.keyConf(inputManager).name));
++	loadProfile.compile(std::format("方案：{}", devConf.keyConf(inputManager).name));
+ 	bool keyConfIsMutable = devConf.mutableKeyConf(inputManager);
+ 	renameProfile.setActive(keyConfIsMutable);
+ 	deleteProfile.setActive(keyConfIsMutable);
+--- a/EmuFramework/src/gui/InputOverridesView.cc
++++ b/EmuFramework/src/gui/InputOverridesView.cc
+@@ -24,21 +24,21 @@
+ {
+ 
+ constexpr SystemLogger log{"InputOverridesView"};
+-constexpr auto confirmDeleteDeviceSettingsStr = "Delete device settings from the configuration file?";
++constexpr auto confirmDeleteDeviceSettingsStr = "删除已保存的设备设置？";
+ 
+ InputOverridesView::InputOverridesView(ViewAttachParams attach,
+ 	InputManager& inputManager_):
+-	TableView{"Input Overrides (Per Content)", attach, items},
++	TableView{"本游戏专用按键设置", attach, items},
+ 	inputManager{inputManager_},
+ 	deleteDeviceConfig
+ 	{
+-		"Delete Saved Device Settings", attach,
++		"删除已保存的设备设置", attach,
+ 		[this](TextMenuItem &item, View &, const Input::Event &e)
+ 		{
+ 			auto &savedSessionDevConfigs = inputManager.savedSessionDevConfigs;
+ 			if(!savedSessionDevConfigs.size())
+ 			{
+-				app().postMessage("No saved device settings");
++				app().postMessage("没有已保存的设备设置");
+ 				return;
+ 			}
+ 			auto multiChoiceView = makeViewWithName<TextTableView>(item, savedSessionDevConfigs.size());
+@@ -62,7 +62,7 @@
+ 			pushAndShow(std::move(multiChoiceView), e);
+ 		}
+ 	},
+-	deviceListHeading{"Individual Device Settings", attach}
++	deviceListHeading{"各设备设置", attach}
+ {
+ 	loadItems();
+ 	inputManager.onUpdateDevices = [this]()
+@@ -117,7 +117,7 @@
+ {
+ 	assume(p != playerIndexUnset);
+ 	if(p == playerIndexMulti)
+-		return "Multiple";
++		return "多人";
+ 	return playerNumStrings[p];
+ }
+ 
+@@ -130,8 +130,8 @@
+ 		[&]
+ 		{
+ 			DynArray<TextMenuItem> items{AppMeta::maxPlayers + 2uz};
+-			items[0] = {"Default", attach, {.id = playerIndexUnset}};
+-			items[1] = {"Multiple", attach, {.id = playerIndexMulti}};
++			items[0] = {"默认", attach, {.id = playerIndexUnset}};
++			items[1] = {"多人", attach, {.id = playerIndexMulti}};
+ 			for(auto i: iotaCount(AppMeta::maxPlayers))
+ 			{
+ 				items[i + 2] = {playerNumStrings[i], attach, {.id = i}};
+@@ -141,7 +141,7 @@
+ 	},
+ 	player
+ 	{
+-		"Player", attach,
++		"玩家", attach,
+ 		MenuId{inputDevData(dev).devConf.savedSessionPlayer()},
+ 		playerItems,
+ 		{
+@@ -182,7 +182,7 @@
+ 	},
+ 	devConf{inputDevData(dev).devConf}
+ {
+-	loadProfile.setName(std::format("Profile: {}", devConf.sessionConfig(inputManager).keyConfName));
++	loadProfile.setName(std::format("方案：{}", devConf.sessionConfig(inputManager).keyConfName));
+ 	loadItems();
+ }
+ 
+@@ -199,7 +199,7 @@
+ void InputOverridesDeviceView::onShow()
+ {
+ 	TableView::onShow();
+-	loadProfile.compile(std::format("Profile: {}", devConf.sessionConfig(inputManager).keyConfName));
+-}
+-
+-}
++	loadProfile.compile(std::format("方案：{}", devConf.sessionConfig(inputManager).keyConfName));
++}
++
++}
+--- a/EmuFramework/src/gui/LoadProgressView.cc
++++ b/EmuFramework/src/gui/LoadProgressView.cc
+@@ -24,7 +24,7 @@
+ LoadProgressView::LoadProgressView(ViewAttachParams attach, const Input::Event &e, EmuApp::CreateSystemCompleteDelegate onComplete):
+ 	View{attach},
+ 	onComplete{onComplete},
+-	text{attach.rendererTask, "Loading...", &attach.viewManager.defaultFace},
++	text{attach.rendererTask, "正在加载……", &attach.viewManager.defaultFace},
+ 	progessBarQuads{attach.rendererTask, {.size = 1}},
+ 	originalEvent{e}
+ {
+@@ -69,7 +69,7 @@
+ 							case -1: // no string
+ 								break;
+ 							case 0: // default string
+-								setLabel("Loading...");
++								setLabel("正在加载……");
+ 								break;
+ 							default: // custom string
+ 							{
+--- a/EmuFramework/src/gui/MainMenuView.cc
++++ b/EmuFramework/src/gui/MainMenuView.cc
+@@ -43,12 +43,12 @@
+ template <class ViewT>
+ static void handledFailedBTAdapterInit(ViewT& view, [[maybe_unused]] ViewAttachParams attach, [[maybe_unused]] const Input::Event& e)
+ {
+-	view.app().postErrorMessage("Unable to initialize Bluetooth adapter");
++	view.app().postErrorMessage("无法初始化蓝牙适配器");
+ 	if constexpr(Config::Bluetooth::driver == Config::Bluetooth::Driver::Btstack)
+ 	{
+ 		if(!FS::exists("/var/lib/dpkg/info/ch.ringwald.btstack.list"))
+ 		{
+-			view.pushAndShowModal(std::make_unique<YesNoAlertView>(attach, "BTstack not found, open Cydia and install?",
++			view.pushAndShowModal(std::make_unique<YesNoAlertView>(attach, "未找到 BTstack，是否打开 Cydia 安装？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [](View &v){ v.appContext().openURL("cydia://package/ch.ringwald.btstack"); }
+@@ -61,7 +61,7 @@
+ 	TableView{AppMeta::mainViewName, attach, item},
+ 	loadGame
+ 	{
+-		"Open Content", attach,
++		"打开游戏", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(FilePicker::forLoading(attachParams(), e), e, false);
+@@ -69,7 +69,7 @@
+ 	},
+ 	systemActions
+ 	{
+-		"System Actions", attach,
++		"游戏操作", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(!system().hasContent())
+@@ -79,7 +79,7 @@
+ 	},
+ 	recentGames
+ 	{
+-		"Recent Content", attach,
++		"最近游戏", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(app().recentContent.size())
+@@ -90,7 +90,7 @@
+ 	},
+ 	bundledGames
+ 	{
+-		"Bundled Content", attach,
++		"附带游戏", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<BundledGamesView>(), e);
+@@ -98,7 +98,7 @@
+ 	},
+ 	options
+ 	{
+-		"Options", attach,
++		"设置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<OptionCategoryView>(), e);
+@@ -106,7 +106,7 @@
+ 	},
+ 	onScreenInputManager
+ 	{
+-		"On-screen Input Setup", attach,
++		"屏幕按键设置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<TouchConfigView>(app().defaultVController()), e);
+@@ -114,7 +114,7 @@
+ 	},
+ 	inputManager
+ 	{
+-		"Key/Gamepad Input Setup", attach,
++		"键盘与手柄设置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<InputManagerView>(app().inputManager), e);
+@@ -122,7 +122,7 @@
+ 	},
+ 	benchmark
+ 	{
+-		"Benchmark Content", attach,
++		"游戏性能测试", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(FilePicker::forBenchmarking(attachParams(), e), e, false);
+@@ -130,7 +130,7 @@
+ 	},
+ 	scanWiimotes
+ 	{
+-		"Scan for Wiimotes/iCP/JS1", attach,
++		"搜索 Wiimote／iCP／JS1 手柄", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			app().bluetoothAdapter.openDefault();
+@@ -142,11 +142,11 @@
+ 						onScanStatus(app(), status, arg);
+ 					}))
+ 				{
+-					app().postMessage(4, false, "Starting Scan...\n(see website for device-specific help)");
++					app().postMessage(4, false, "开始搜索……\n（设备帮助请查阅官方网站）");
+ 				}
+ 				else
+ 				{
+-					app().postMessage(1, false, "Still scanning");
++					app().postMessage(1, false, "仍在搜索");
+ 				}
+ 			}
+ 			else
+@@ -158,26 +158,26 @@
+ 	},
+ 	bluetoothDisconnect
+ 	{
+-		"Disconnect Bluetooth", attach,
++		"断开蓝牙连接", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			auto devConnected = Bluetooth::devsConnected(appContext());
+ 			if(devConnected)
+ 			{
+-				pushAndShowModal(makeView<YesNoAlertView>(std::format("Really disconnect {} Bluetooth device(s)?", devConnected),
++				pushAndShowModal(makeView<YesNoAlertView>(std::format("确定断开 {} 个蓝牙设备？", devConnected),
+ 					YesNoAlertView::Delegates{.onYes = [this]{ app().closeBluetoothConnections(); }}), e);
+ 			}
+ 		}
+ 	},
+ 	acceptPS3ControllerConnection
+ 	{
+-		"Scan for PS3 Controller", attach,
++		"搜索 PS3 手柄", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			app().bluetoothAdapter.openDefault();
+ 			if(app().bluetoothAdapter.isOpen())
+ 			{
+-				app().postMessage(4, "Prepare to push the PS button");
++				app().postMessage(4, "请准备按下手柄的 PS 按钮");
+ 				auto startedScan = Bluetooth::listenForDevices(appContext(), app().bluetoothAdapter,
+ 					[this](BluetoothAdapter&, BluetoothScanState status, int arg)
+ 					{
+@@ -187,13 +187,13 @@
+ 							{
+ 								app().postErrorMessage(Config::envIsLinux ? 8 : 2,
+ 									Config::envIsLinux ?
+-										"Unable to register server, make sure this executable has cap_net_bind_service enabled and bluetoothd isn't running" :
+-										"Bluetooth setup failed");
++										"无法注册服务，请检查端口权限并停止占用连接的蓝牙服务" :
++										"蓝牙设置失败");
+ 								break;
+ 							}
+ 							case BluetoothScanState::Complete:
+ 							{
+-								app().postMessage(4, "Push the PS button on your controller\n(see website for pairing help)");
++								app().postMessage(4, "请按下手柄的 PS 按钮\n（配对帮助请查阅官方网站）");
+ 								break;
+ 							}
+ 							default: onScanStatus(app(), status, arg);
+@@ -201,7 +201,7 @@
+ 					});
+ 				if(!startedScan)
+ 				{
+-					app().postMessage(1, "Still scanning");
++					app().postMessage(1, "仍在搜索");
+ 				}
+ 			}
+ 			else
+@@ -213,7 +213,7 @@
+ 	},
+ 	about
+ 	{
+-		"About", attach,
++		"关于", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<CreditsView>(AppMeta::creditsViewStr), e);
+@@ -221,7 +221,7 @@
+ 	},
+ 	exitApp
+ 	{
+-		"Exit", attach,
++		"退出", attach,
+ 		[this]()
+ 		{
+ 			appContext().exit();
+@@ -242,28 +242,28 @@
+ 		{
+ 			if(Config::envIsIOS)
+ 			{
+-				app.postErrorMessage("BTstack power on failed, make sure the iOS Bluetooth stack is not active");
++				app.postErrorMessage("BTstack 启动失败，请确认系统蓝牙未占用设备");
+ 			}
+ 			break;
+ 		}
+ 		case BluetoothScanState::Failed:
+ 		{
+-			app.postErrorMessage("Scan failed");
++			app.postErrorMessage("搜索失败");
+ 			break;
+ 		}
+ 		case BluetoothScanState::NoDevs:
+ 		{
+-			app.postMessage("No devices found");
++			app.postMessage("未找到设备");
+ 			break;
+ 		}
+ 		case BluetoothScanState::Processing:
+ 		{
+-			app.postMessage(2, 0, std::format("Checking {} device(s)...", arg));
++			app.postMessage(2, 0, std::format("正在检查 {} 个设备……", arg));
+ 			break;
+ 		}
+ 		case BluetoothScanState::NameFailed:
+ 		{
+-			app.postErrorMessage("Failed reading a device name");
++			app.postErrorMessage("读取设备名称失败");
+ 			break;
+ 		}
+ 		case BluetoothScanState::Complete:
+@@ -271,19 +271,19 @@
+ 			int devs = Bluetooth::pendingDevs();
+ 			if(devs)
+ 			{
+-				app.postMessage(2, 0, std::format("Connecting to {} device(s)...", devs));
++				app.postMessage(2, 0, std::format("正在连接 {} 个设备……", devs));
+ 				Bluetooth::connectPendingDevs(app.bluetoothAdapter);
+ 			}
+ 			else
+ 			{
+-				app.postMessage("Scan complete, no recognized devices");
++				app.postMessage("搜索结束，未找到可识别设备");
+ 			}
+ 			break;
+ 		}
+ 		case BluetoothScanState::Cancelled: break;
+ 		/*case BluetoothScanState::SocketOpenFailed:
+ 		{
+-			app.postErrorMessage("Failed opening a Bluetooth connection");
++			app.postErrorMessage("建立蓝牙连接失败");
+ 		}*/
+ 	}
+ };
+@@ -335,7 +335,7 @@
+ OptionCategoryView::OptionCategoryView(ViewAttachParams attach):
+ 	TableView
+ 	{
+-		"Options",
++		"设置",
+ 		attach,
+ 		[this](ItemMessage msg) -> ItemReply
+ 		{
+@@ -349,49 +349,49 @@
+ 	subConfig
+ 	{
+ 		{
+-			"Frame Timing", attach,
++			"帧时序", attach,
+ 			[this](const Input::Event &e)
+ 			{
+ 				pushAndShow(makeView<FrameTimingView>(), e);
+ 			}
+ 		},
+ 		{
+-			"Video", attach,
++			"画面", attach,
+ 			[this](const Input::Event &e)
+ 			{
+ 				pushAndShow(app().makeView(attachParams(), EmuApp::ViewID::VIDEO_OPTIONS), e);
+ 			}
+ 		},
+ 		{
+-			"Audio", attach,
++			"声音", attach,
+ 			[this](const Input::Event &e)
+ 			{
+ 				pushAndShow(app().makeView(attachParams(), EmuApp::ViewID::AUDIO_OPTIONS), e);
+ 			}
+ 		},
+ 		{
+-			"System", attach,
++			"系统", attach,
+ 			[this](const Input::Event &e)
+ 			{
+ 				pushAndShow(app().makeView(attachParams(), EmuApp::ViewID::SYSTEM_OPTIONS), e);
+ 			}
+ 		},
+ 		{
+-			"File Paths", attach,
++			"文件路径", attach,
+ 			[this](const Input::Event &e)
+ 			{
+ 				pushAndShow(app().makeView(attachParams(), EmuApp::ViewID::FILE_PATH_OPTIONS), e);
+ 			}
+ 		},
+ 		{
+-			"GUI", attach,
++			"界面", attach,
+ 			[this](const Input::Event &e)
+ 			{
+ 				pushAndShow(app().makeView(attachParams(), EmuApp::ViewID::GUI_OPTIONS), e);
+ 			}
+ 		},
+ 		{
+-			"Online Documentation", attach,
++			"在线帮助", attach,
+ 			[this]
+ 			{
+ 				appContext().openURL("https://www.explusalpha.com/contents/emuex/documentation");
+@@ -403,7 +403,7 @@
+ 	{
+ 		subConfig[lastIndex(subConfig)] =
+ 		{
+-			"Beta Testing Opt-in/out", attach,
++			"加入或退出测试计划", attach,
+ 			[this]()
+ 			{
+ 				appContext().openURL(std::format("https://play.google.com/apps/testing/{}", ApplicationMeta::id));
+--- a/EmuFramework/src/gui/PlaceVControlsView.cc
++++ b/EmuFramework/src/gui/PlaceVControlsView.cc
+@@ -25,8 +25,8 @@
+ 
+ PlaceVControlsView::PlaceVControlsView(ViewAttachParams attach, VController &vController_):
+ 	View{attach},
+-	exitText{attach.rendererTask, "Exit", &defaultFace()},
+-	snapText{attach.rendererTask, "Snap: 0px", &defaultFace()},
++	exitText{attach.rendererTask, "退出", &defaultFace()},
++	snapText{attach.rendererTask, "对齐：0 像素", &defaultFace()},
+ 	vController{vController_},
+ 	gridIdxs{attach.rendererTask, 2, 2},
+ 	quads{attach.rendererTask, {.size = 4}, gridIdxs}
+@@ -161,7 +161,7 @@
+ 					else if(snapBtnRect.overlaps(state.pos()) && snapBtnRect.overlaps(state.downPos()))
+ 					{
+ 						snapPxIdx = (snapPxIdx + 1) % snapPxSizes.size();
+-						snapText.resetString(std::format("Snap: {}px", snapPxSizes[snapPxIdx]));
++						snapText.resetString(std::format("对齐：{} 像素", snapPxSizes[snapPxIdx]));
+ 						place();
+ 						postDraw();
+ 					}
+--- a/EmuFramework/src/gui/PlaceVideoView.cc
++++ b/EmuFramework/src/gui/PlaceVideoView.cc
+@@ -23,8 +23,8 @@
+ 	View(attach),
+ 	layer{layer},
+ 	vController{vController},
+-	exitText{attach.rendererTask, "Exit", &defaultFace()},
+-	resetText{attach.rendererTask, "Reset", &defaultFace()},
++	exitText{attach.rendererTask, "退出", &defaultFace()},
++	resetText{attach.rendererTask, "重启游戏", &defaultFace()},
+ 	quads{attach.rendererTask, {.size = 4}}
+ {
+ 	app().applyOSNavStyle(appContext(), true);
+--- a/EmuFramework/src/gui/ProfileSelectView.hh
++++ b/EmuFramework/src/gui/ProfileSelectView.hh
+@@ -41,7 +41,7 @@
+ 		const EmuApp& app, ProfileSelectViewDesc desc = {}):
+ 		TextTableView
+ 		{
+-			"Key Profile",
++			"按键方案",
+ 			attach,
+ 			app.inputManager.customKeyConfigs.size() + 8 // reserve space for built-in configs
+ 		}
+@@ -49,7 +49,7 @@
+ 		if(desc.hasDefaultItem)
+ 		{
+ 			activeItem = 0;
+-			textItem.emplace_back("Default", attach, [this]()
++			textItem.emplace_back("默认", attach, [this]()
+ 			{
+ 				auto del = onProfileChange;
+ 				dismiss();
+--- a/EmuFramework/src/gui/RecentContentView.cc
++++ b/EmuFramework/src/gui/RecentContentView.cc
+@@ -23,7 +23,7 @@
+ RecentContentView::RecentContentView(ViewAttachParams attach, RecentContent &recentContent_):
+ 	TableView
+ 	{
+-		"Recent Content", attach,
++		"最近游戏", attach,
+ 		[this](TableView::ItemMessage msg)
+ 		{
+ 			return msg.visit(overloaded
+@@ -35,10 +35,10 @@
+ 	},
+ 	clear
+ 	{
+-		"Clear List", attach,
++		"清空列表", attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShowModal(makeView<YesNoAlertView>("Really clear the list?",
++			pushAndShowModal(makeView<YesNoAlertView>("确定清空列表？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+--- a/EmuFramework/src/gui/ResetAlertView.hh
++++ b/EmuFramework/src/gui/ResetAlertView.hh
+@@ -30,7 +30,7 @@
+ 		{
+ 			TextMenuItem
+ 			{
+-				"Soft Reset", attach,
++				"软重启", attach,
+ 				[&app]()
+ 				{
+ 					app.system().reset(app, EmuSystem::ResetMode::SOFT);
+@@ -39,14 +39,14 @@
+ 			},
+ 			TextMenuItem
+ 			{
+-				"Hard Reset", attach,
++				"硬重启", attach,
+ 				[&app]()
+ 				{
+ 					app.system().reset(app, EmuSystem::ResetMode::HARD);
+ 					app.showEmulation();
+ 				}
+ 			},
+-			TextMenuItem{"Cancel", attach, [](){}}
++			TextMenuItem{"取消", attach, [](){}}
+ 		} {}
+ 
+ protected:
+@@ -57,11 +57,11 @@
+ {
+ 	if(AppMeta::hasResetModes)
+ 	{
+-		return std::make_unique<ResetAlertView>(attachParams, "Really reset?", app);
++		return std::make_unique<ResetAlertView>(attachParams, "确定重启游戏？", app);
+ 	}
+ 	else
+ 	{
+-		return std::make_unique<YesNoAlertView>(attachParams, "Really reset?",
++		return std::make_unique<YesNoAlertView>(attachParams, "确定重启游戏？",
+ 			YesNoAlertView::Delegates
+ 			{
+ 				.onYes = [&app]
+--- a/EmuFramework/src/gui/StateSlotView.cc
++++ b/EmuFramework/src/gui/StateSlotView.cc
+@@ -24,19 +24,19 @@
+ 
+ static auto slotHeadingName(EmuApp& app)
+ {
+-	return std::format("Set State Slot ({})", app.stateSlot());
++	return std::format("选择即时存档槽（{}）", app.stateSlot());
+ }
+ 
+ StateSlotView::StateSlotView(ViewAttachParams attach):
+-	TableView{"Save States", attach, menuItems},
++	TableView{"即时存档", attach, menuItems},
+ 	load
+ 	{
+-		"Load State", attach,
++		"读取即时存档", attach,
+ 		[this](TextMenuItem &item, View &, const Input::Event &e)
+ 		{
+ 			if(!item.active())
+ 				return;
+-			pushAndShowModal(makeView<YesNoAlertView>("Really load state?",
++			pushAndShowModal(makeView<YesNoAlertView>("确定读取即时存档？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -50,7 +50,7 @@
+ 	},
+ 	save
+ 	{
+-		"Save State", attach,
++		"保存即时存档", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(app().shouldOverwriteExistingState())
+@@ -59,7 +59,7 @@
+ 			}
+ 			else
+ 			{
+-				pushAndShowModal(makeView<YesNoAlertView>("Really overwrite state?",
++				pushAndShowModal(makeView<YesNoAlertView>("确定覆盖此即时存档？",
+ 					YesNoAlertView::Delegates{.onYes = [this]{ doSaveState(); }}), e);
+ 			}
+ 		}
+--- a/EmuFramework/src/gui/SystemActionsView.cc
++++ b/EmuFramework/src/gui/SystemActionsView.cc
+@@ -29,23 +29,23 @@
+ 
+ static auto autoSaveName(EmuApp &app)
+ {
+-	return std::format("Autosave Slot ({})", app.autosaveManager.slotFullName());
++	return std::format("自动存档槽（{}）", app.autosaveManager.slotFullName());
+ }
+ 
+ static std::string saveAutosaveName(EmuApp &app)
+ {
+ 	auto &autosaveManager = app.autosaveManager;
+ 	if(!autosaveManager.timerFrequency().count())
+-		return "Save Autosave State";
+-	return std::format("Save Autosave State (Timer In {:%M:%S})",
++		return "立即自动存档";
++	return std::format("自动存档（倒计时 {:%M:%S}）",
+ 		duration_cast<Seconds>(autosaveManager.saveTimer.nextFireDuration()));
+ }
+ 
+ SystemActionsView::SystemActionsView(ViewAttachParams attach, bool customMenu):
+-	TableView{"System Actions", attach, item},
++	TableView{"游戏操作", attach, item},
+ 	cheats
+ 	{
+-		"Cheats", attach,
++		"金手指", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(system().hasContent())
+@@ -56,7 +56,7 @@
+ 	},
+ 	reset
+ 	{
+-		"Reset", attach,
++		"重启游戏", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(!system().hasContent())
+@@ -76,7 +76,7 @@
+ 		{
+ 			if(!item.active())
+ 				return;
+-			pushAndShowModal(makeView<YesNoAlertView>("Really save state?",
++			pushAndShowModal(makeView<YesNoAlertView>("确定保存即时存档？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -89,7 +89,7 @@
+ 	},
+ 	revertAutosave
+ 	{
+-		"Load Autosave State", attach,
++		"读取自动存档", attach,
+ 		[this](TextMenuItem &item, const Input::Event &e)
+ 		{
+ 			if(!item.active())
+@@ -97,10 +97,10 @@
+ 			auto saveTime = app().autosaveManager.stateTimeAsString();
+ 			if(saveTime.empty())
+ 			{
+-				app().postMessage("No saved state");
+-				return;
+-			}
+-			pushAndShowModal(makeView<YesNoAlertView>(std::format("Really load state from: {}?", saveTime),
++				app().postMessage("暂无存档");
++				return;
++			}
++			pushAndShowModal(makeView<YesNoAlertView>(std::format("确定读取此存档：{}？", saveTime),
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -113,7 +113,7 @@
+ 	},
+ 	stateSlot
+ 	{
+-		"Manual Save States", attach,
++		"手动即时存档", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<StateSlotView>(), e);
+@@ -121,7 +121,7 @@
+ 	},
+ 	inputOverrides
+ 	{
+-		"Input Overrides", attach,
++		"本游戏按键设置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<InputOverridesView>(app().inputManager), e);
+@@ -129,7 +129,7 @@
+ 	},
+ 	addLauncherIcon
+ 	{
+-		"Add Content Shortcut To Launcher", attach,
++		"添加游戏快捷方式到桌面", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(!system().hasContent())
+@@ -139,18 +139,18 @@
+ 				// shortcuts to bundled games not yet supported
+ 				return;
+ 			}
+-			pushAndShowNewCollectValueInputView<const char*>(attachParams(), e, "Shortcut Name", system().contentDisplayName(),
++			pushAndShowNewCollectValueInputView<const char*>(attachParams(), e, "快捷方式名称", system().contentDisplayName(),
+ 				[this](CollectTextInputView &, auto str)
+ 				{
+ 					appContext().addLauncherIcon(str, system().contentLocation());
+-					app().postMessage(2, false, std::format("Added shortcut:\n{}", str));
++					app().postMessage(2, false, std::format("已添加快捷方式：\n{}", str));
+ 					return true;
+ 				});
+ 		}
+ 	},
+ 	screenshot
+ 	{
+-		"Screenshot Next Frame", attach,
++		"截取下一帧画面", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(!system().hasContent())
+@@ -158,10 +158,10 @@
+ 			auto pathName = appContext().fileUriDisplayName(app().screenshotDirectory());
+ 			if(pathName.empty())
+ 			{
+-				app().postMessage("Save path isn't valid");
+-				return;
+-			}
+-			pushAndShowModal(makeView<YesNoAlertView>(std::format("Save screenshot to folder {}?", pathName),
++				app().postMessage("保存路径无效");
++				return;
++			}
++			pushAndShowModal(makeView<YesNoAlertView>(std::format("将截图保存到文件夹 {}？", pathName),
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -174,13 +174,13 @@
+ 	},
+ 	resetSessionOptions
+ 	{
+-		"Reset Saved Options", attach,
++		"恢复本游戏默认设置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(!app().hasSavedSessionOptions())
+ 				return;
+ 			pushAndShowModal(makeView<YesNoAlertView>(
+-				"Reset saved options for the currently running system to defaults? Some options only take effect next time the system loads.",
++				"将当前游戏的设置恢复默认？部分选项将在下次加载游戏时生效。",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -193,7 +193,7 @@
+ 	},
+ 	close
+ 	{
+-		"Close Content", attach,
++		"关闭游戏", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShowModal(app().makeCloseContentView(), e);
+--- a/EmuFramework/src/gui/SystemOptionView.cc
++++ b/EmuFramework/src/gui/SystemOptionView.cc
+@@ -23,16 +23,16 @@
+ {
+ 
+ SystemOptionView::SystemOptionView(ViewAttachParams attach, bool customMenu):
+-	TableView{"System Options", attach, item},
++	TableView{"系统设置", attach, item},
+ 	autosaveTimerItem
+ 	{
+-		{"Off",    attach, {.id = 0}},
+-		{"5min",  attach, {.id = 5}},
+-		{"10min", attach, {.id = 10}},
+-		{"15min", attach, {.id = 15}},
+-		{"Custom Value", attach, [this](const Input::Event &e)
+-			{
+-				pushAndShowNewCollectValueRangeInputView<int, 0, maxAutosaveSaveFreq.count()>(attachParams(), e, "Input 0 to 720", "",
++		{"关闭",    attach, {.id = 0}},
++		{"5 分钟",  attach, {.id = 5}},
++		{"10 分钟", attach, {.id = 10}},
++		{"15 分钟", attach, {.id = 15}},
++		{"自定义数值", attach, [this](const Input::Event &e)
++			{
++				pushAndShowNewCollectValueRangeInputView<int, 0, maxAutosaveSaveFreq.count()>(attachParams(), e, "输入 0～720", "",
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						app().autosaveManager.saveTimer.frequency = Minutes{val};
+@@ -46,7 +46,7 @@
+ 	},
+ 	autosaveTimer
+ 	{
+-		"Timer", attach,
++		"定时器", attach,
+ 		MenuId{app().autosaveManager.saveTimer.frequency.count()},
+ 		autosaveTimerItem,
+ 		{
+@@ -62,14 +62,14 @@
+ 	},
+ 	autosaveLaunchItem
+ 	{
+-		{"Main Slot",            attach, {.id = AutosaveLaunchMode::Load}},
+-		{"Main Slot (No State)", attach, {.id = AutosaveLaunchMode::LoadNoState}},
+-		{"No Save Slot",         attach, {.id = AutosaveLaunchMode::NoSave}},
+-		{"Select Slot",          attach, {.id = AutosaveLaunchMode::Ask}},
++		{"主存档槽",            attach, {.id = AutosaveLaunchMode::Load}},
++		{"主存档槽（不保存即时状态）", attach, {.id = AutosaveLaunchMode::LoadNoState}},
++		{"不使用存档槽",         attach, {.id = AutosaveLaunchMode::NoSave}},
++		{"选择存档槽",          attach, {.id = AutosaveLaunchMode::Ask}},
+ 	},
+ 	autosaveLaunch
+ 	{
+-		"Launch Mode", attach,
++		"启动模式", attach,
+ 		MenuId{app().autosaveManager.autosaveLaunchMode},
+ 		autosaveLaunchItem,
+ 		{
+@@ -78,9 +78,9 @@
+ 	},
+ 	autosaveContent
+ 	{
+-		"Content", attach,
++		"游戏", attach,
+ 		app().autosaveManager.saveOnlyBackupMemory,
+-		"State & Backup RAM", "Only Backup RAM",
++		"即时状态与电池存档", "仅电池存档",
+ 		[this](BoolMenuItem &item)
+ 		{
+ 			app().autosaveManager.saveOnlyBackupMemory = item.flipBoolValue(*this);
+@@ -88,7 +88,7 @@
+ 	},
+ 	confirmOverwriteState
+ 	{
+-		"Confirm Overwrite State", attach,
++		"覆盖存档前确认", attach,
+ 		app().confirmOverwriteState,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -102,10 +102,10 @@
+ 		{"4x",    attach, {.id = 400}},
+ 		{"8x",    attach, {.id = 800}},
+ 		{"16x",   attach, {.id = 1600}},
+-		{"Custom Value", attach,
++		{"自定义数值", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowNewCollectValueRangeInputView<float, 1, 20>(attachParams(), e, "Input above 1.0 to 20.0", "",
++				pushAndShowNewCollectValueRangeInputView<float, 1, 20>(attachParams(), e, "输入大于 1.0 且不超过 20.0 的数值", "",
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						auto valAsInt = std::round(val * 100.f);
+@@ -120,7 +120,7 @@
+ 	},
+ 	fastModeSpeed
+ 	{
+-		"Fast-forward Speed", attach,
++		"快进速度", attach,
+ 		MenuId{app().altSpeed(AltSpeedMode::fast)},
+ 		fastModeSpeedItem,
+ 		{
+@@ -136,10 +136,10 @@
+ 	{
+ 		{"0.25x", attach, {.id = 25}},
+ 		{"0.50x", attach, {.id = 50}},
+-		{"Custom Value", attach,
++		{"自定义数值", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowNewCollectValueInputView<float>(attachParams(), e, "Input 0.05 up to 1.0", "",
++				pushAndShowNewCollectValueInputView<float>(attachParams(), e, "输入 0.05～1.0", "",
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						auto valAsInt = std::round(val * 100.f);
+@@ -151,7 +151,7 @@
+ 						}
+ 						else
+ 						{
+-							app().postErrorMessage("Value not in range");
++							app().postErrorMessage("数值超出范围");
+ 							return false;
+ 						}
+ 					});
+@@ -161,7 +161,7 @@
+ 	},
+ 	slowModeSpeed
+ 	{
+-		"Slow-motion Speed", attach,
++		"慢放速度", attach,
+ 		MenuId{app().altSpeed(AltSpeedMode::slow)},
+ 		slowModeSpeedItem,
+ 		{
+@@ -178,10 +178,10 @@
+ 		{"0",  attach, {.id = 0}},
+ 		{"30", attach, {.id = 30}},
+ 		{"60", attach, {.id = 60}},
+-		{"Custom Value", attach, [this](const Input::Event &e)
++		{"自定义数值", attach, [this](const Input::Event &e)
+ 			{
+ 				pushAndShowNewCollectValueRangeInputView<int, 0, 50000>(attachParams(), e,
+-					"Input 0 to 50000", std::to_string(app().rewindManager.maxStates),
++					"输入 0～50000", std::to_string(app().rewindManager.maxStates),
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						app().rewindManager.updateMaxStates(val);
+@@ -195,7 +195,7 @@
+ 	},
+ 	rewindStates
+ 	{
+-		"States", attach,
++		"状态数量", attach,
+ 		MenuId{app().rewindManager.maxStates},
+ 		rewindStatesItem,
+ 		{
+@@ -213,11 +213,11 @@
+ 	},
+ 	rewindTimeInterval
+ 	{
+-		"State Interval (Seconds)", std::to_string(app().rewindManager.saveTimer.frequency.count()), attach,
++		"状态间隔（秒）", std::to_string(app().rewindManager.saveTimer.frequency.count()), attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShowNewCollectValueRangeInputView<int, 1, 60>(attachParams(), e,
+-				"Input 1 to 60", std::to_string(app().rewindManager.saveTimer.frequency.count()),
++				"输入 1～60", std::to_string(app().rewindManager.saveTimer.frequency.count()),
+ 				[this](CollectTextInputView &, auto val)
+ 				{
+ 					app().rewindManager.saveTimer.frequency = Seconds{val};
+@@ -228,9 +228,9 @@
+ 	},
+ 	performanceMode
+ 	{
+-		"Performance Mode", attach,
++		"性能模式", attach,
+ 		app().useSustainedPerformanceMode,
+-		"Normal", "Sustained",
++		"正常", "持续性能",
+ 		[this](BoolMenuItem &item)
+ 		{
+ 			app().useSustainedPerformanceMode = item.flipBoolValue(*this);
+@@ -238,7 +238,7 @@
+ 	},
+ 	noopThread
+ 	{
+-		"No-op Thread (Experimental)", attach,
++		"空转线程（实验功能）", attach,
+ 		(bool)app().useNoopThread,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -247,15 +247,15 @@
+ 	},
+ 	cpuAffinity
+ 	{
+-		"Configure CPU Affinity", attach,
++		"处理器核心分配", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<CPUAffinityView>(appContext().cpuCount()), e);
+ 		}
+ 	},
+-	autosaveHeading{"Autosave Options", attach},
+-	rewindHeading{"Rewind Options", attach},
+-	otherHeading{"Other Options", attach}
++	autosaveHeading{"自动存档设置", attach},
++	rewindHeading{"倒带设置", attach},
++	otherHeading{"其他设置", attach}
+ {
+ 	if(!customMenu)
+ 	{
+--- a/EmuFramework/src/gui/TouchConfigView.cc
++++ b/EmuFramework/src/gui/TouchConfigView.cc
+@@ -27,12 +27,12 @@
+ 
+ constexpr const char *ctrlStateStr[]
+ {
+-	"Off", "On", "Hidden"
++	"关闭", "开启", "隐藏"
+ };
+ 
+ constexpr const char *touchCtrlExtraBtnSizeMenuName[4]
+ {
+-	"None", "10%", "20%", "30%"
++	"无", "10%", "20%", "30%"
+ };
+ 
+ constexpr int touchCtrlExtraBtnSizeMenuVal[4]
+@@ -59,7 +59,7 @@
+ {
+ public:
+ 	DPadElementConfigView(ViewAttachParams attach, TouchConfigView &confView_, VController &vCtrl_, VControllerElement &elem_):
+-		TableView{"Edit D-Pad", attach, item},
++		TableView{"编辑方向键", attach, item},
+ 		vCtrl{vCtrl_},
+ 		elem{elem_},
+ 		confView{confView_},
+@@ -68,10 +68,10 @@
+ 			{"1mm",    attach, {.id = 100}},
+ 			{"1.35mm", attach, {.id = 135}},
+ 			{"1.6mm",  attach, {.id = 160}},
+-			{"Custom Value", attach,
++			{"自定义数值", attach,
+ 				[this](const Input::Event &e)
+ 				{
+-					pushAndShowNewCollectValueRangeInputView<float, 1, 3>(attachParams(), e, "Input 1.0 to 3.0", "",
++					pushAndShowNewCollectValueRangeInputView<float, 1, 3>(attachParams(), e, "输入 1.0～3.0", "",
+ 						[this](CollectTextInputView &, auto val)
+ 						{
+ 							int scaledIntVal = val * 100.0;
+@@ -86,7 +86,7 @@
+ 		},
+ 		deadzone
+ 		{
+-			"Deadzone", attach,
++			"死区", attach,
+ 			MenuId{elem.dPad()->deadzone()},
+ 			deadzoneItems,
+ 			{
+@@ -100,15 +100,15 @@
+ 		},
+ 		diagonalSensitivityItems
+ 		{
+-			{"None",             attach, {.id = 1000}},
+-			{"33% (Low)",        attach, {.id = 667}},
+-			{"43% (Medium-Low)", attach, {.id = 570}},
+-			{"50% (Medium)",     attach, {.id = 500}},
+-			{"60% (High)",       attach, {.id = 400}},
+-			{"Custom Value", attach,
++			{"无",             attach, {.id = 1000}},
++			{"33%（低）",        attach, {.id = 667}},
++			{"43%（中低）", attach, {.id = 570}},
++			{"50%（中）",     attach, {.id = 500}},
++			{"60%（高）",       attach, {.id = 400}},
++			{"自定义数值", attach,
+ 				[this](const Input::Event &e)
+ 				{
+-					pushAndShowNewCollectValueRangeInputView<float, 0, 99>(attachParams(), e, "Input 0 to 99.0", "",
++					pushAndShowNewCollectValueRangeInputView<float, 0, 99>(attachParams(), e, "输入 0～99.0", "",
+ 						[this](CollectTextInputView &, auto val)
+ 						{
+ 							val = 100. - val;
+@@ -125,7 +125,7 @@
+ 		},
+ 		diagonalSensitivity
+ 		{
+-			"Diagonal Sensitivity", attach,
++			"斜向灵敏度", attach,
+ 			MenuId{elem.dPad()->diagonalSensitivity() * 1000.f},
+ 			diagonalSensitivityItems,
+ 			{
+@@ -145,7 +145,7 @@
+ 		},
+ 		state
+ 		{
+-			"State", attach,
++			"状态", attach,
+ 			MenuId{elem.state},
+ 			stateItems,
+ 			{
+@@ -158,7 +158,7 @@
+ 		},
+ 		showBoundingArea
+ 		{
+-			"Show Bounding Area", attach,
++			"显示触控范围", attach,
+ 			elem.dPad()->showBounds(),
+ 			[this](BoolMenuItem &item)
+ 			{
+@@ -169,10 +169,10 @@
+ 		},
+ 		remove
+ 		{
+-			"Remove This D-Pad", attach,
++			"移除此方向键", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowModal(makeView<YesNoAlertView>("Really remove this d-pad?",
++				pushAndShowModal(makeView<YesNoAlertView>("确定移除此方向键？",
+ 					YesNoAlertView::Delegates
+ 					{
+ 						.onYes = [this]
+@@ -185,23 +185,23 @@
+ 					}), e);
+ 			}
+ 		},
+-		actionsHeading{"D-Pad Actions", attach},
++		actionsHeading{"方向键操作", attach},
+ 		actions
+ 		{
+ 			{
+-				"Up", app().inputManager.toString(elem.dPad()->config.keys[0]), attach,
++				"上", app().inputManager.toString(elem.dPad()->config.keys[0]), attach,
+ 				[this](const Input::Event &e) { assignAction(0, e); }
+ 			},
+ 			{
+-				"Right", app().inputManager.toString(elem.dPad()->config.keys[1]), attach,
++				"右", app().inputManager.toString(elem.dPad()->config.keys[1]), attach,
+ 				[this](const Input::Event &e) { assignAction(1, e); }
+ 			},
+ 			{
+-				"Down", app().inputManager.toString(elem.dPad()->config.keys[2]), attach,
++				"下", app().inputManager.toString(elem.dPad()->config.keys[2]), attach,
+ 				[this](const Input::Event &e) { assignAction(2, e); }
+ 			},
+ 			{
+-				"Left", app().inputManager.toString(elem.dPad()->config.keys[3]), attach,
++				"左", app().inputManager.toString(elem.dPad()->config.keys[3]), attach,
+ 				[this](const Input::Event &e) { assignAction(3, e); }
+ 			}
+ 		} {}
+@@ -236,7 +236,7 @@
+ 
+ 	void assignAction(int idx, const Input::Event &e)
+ 	{
+-		auto multiChoiceView = makeViewWithName<TextTableView>("Assign Action", 16);
++		auto multiChoiceView = makeViewWithName<TextTableView>("分配操作", 16);
+ 		auto &app = this->app();
+ 		addCategories(app, elem, [&](const KeyCategory &cat)
+ 		{
+@@ -261,17 +261,17 @@
+ 	using OnChange = DelegateFunc<void()>;
+ 
+ 	ButtonElementConfigView(ViewAttachParams attach, OnChange onChange_, VController &vCtrl_, VControllerElement &elem_, VControllerButton &btn_):
+-		TableView{"Edit Button", attach, item},
++		TableView{"编辑按钮", attach, item},
+ 		vCtrl{vCtrl_},
+ 		elem{elem_},
+ 		btn{btn_},
+ 		onChange{onChange_},
+ 		key
+ 		{
+-			"Action", app().inputManager.toString(btn_.key), attach,
++			"操作", app().inputManager.toString(btn_.key), attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				auto multiChoiceView = makeViewWithName<TextTableView>("Assign Action", 16);
++				auto multiChoiceView = makeViewWithName<TextTableView>("分配操作", 16);
+ 				auto &app = this->app();
+ 				addCategories(app, elem, [&](const KeyCategory &cat)
+ 				{
+@@ -297,7 +297,7 @@
+ 		},
+ 		turbo
+ 		{
+-			"Turbo", attach,
++			"连发", attach,
+ 			bool(btn_.key.flags.turbo),
+ 			[this](BoolMenuItem &item)
+ 			{
+@@ -309,7 +309,7 @@
+ 		},
+ 		toggle
+ 		{
+-			"Toggle", attach,
++			"切换", attach,
+ 			bool(btn_.key.flags.toggle),
+ 			[this](BoolMenuItem &item)
+ 			{
+@@ -321,10 +321,10 @@
+ 		},
+ 		remove
+ 		{
+-			"Remove This Button", attach,
++			"移除此按钮", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowModal(makeView<YesNoAlertView>("Really remove this button?",
++				pushAndShowModal(makeView<YesNoAlertView>("确定移除此按钮？",
+ 					YesNoAlertView::Delegates
+ 					{
+ 						.onYes = [this]
+@@ -369,7 +369,7 @@
+ {
+ public:
+ 	ButtonGroupElementConfigView(ViewAttachParams attach, TouchConfigView &confView_, VController &vCtrl_, VControllerElement &elem_):
+-		TableView{"Edit Buttons", attach, item},
++		TableView{"编辑按钮", attach, item},
+ 		vCtrl{vCtrl_},
+ 		elem{elem_},
+ 		confView{confView_},
+@@ -381,7 +381,7 @@
+ 		},
+ 		state
+ 		{
+-			"State", attach,
++			"状态", attach,
+ 			MenuId{elem.state},
+ 			stateItems,
+ 			{
+@@ -402,7 +402,7 @@
+ 		},
+ 		rowSize
+ 		{
+-			"Buttons Per Row", attach,
++			"每行按钮数", attach,
+ 			MenuId{elem.rowSize()},
+ 			rowSizeItems,
+ 			{
+@@ -419,10 +419,10 @@
+ 			{"2mm", attach, {.id = 2}},
+ 			{"3mm", attach, {.id = 3}},
+ 			{"4mm", attach, {.id = 4}},
+-			{"Custom Value", attach,
++			{"自定义数值", attach,
+ 				[this](const Input::Event &e)
+ 				{
+-					pushAndShowNewCollectValueRangeInputView<int, 0, 8>(attachParams(), e, "Input 0 to 8", "",
++					pushAndShowNewCollectValueRangeInputView<int, 0, 8>(attachParams(), e, "输入 0～8", "",
+ 						[this](CollectTextInputView &, auto val)
+ 						{
+ 							elem.buttonGroup()->setSpacing(val, window());
+@@ -437,7 +437,7 @@
+ 		},
+ 		space
+ 		{
+-			"Spacing", attach,
++			"间距", attach,
+ 			MenuId{elem.buttonGroup() ? elem.buttonGroup()->spacing() : 0},
+ 			spaceItems,
+ 			{
+@@ -464,7 +464,7 @@
+ 		},
+ 		stagger
+ 		{
+-			"Stagger", attach,
++			"错位排列", attach,
+ 			MenuId{elem.buttonGroup() ? elem.buttonGroup()->stagger() : 0},
+ 			staggerItems,
+ 			{
+@@ -481,9 +481,9 @@
+ 			{touchCtrlExtraBtnSizeMenuName[1], attach, {.id = touchCtrlExtraBtnSizeMenuVal[1]}},
+ 			{touchCtrlExtraBtnSizeMenuName[2], attach, {.id = touchCtrlExtraBtnSizeMenuVal[2]}},
+ 			{touchCtrlExtraBtnSizeMenuName[3], attach, {.id = touchCtrlExtraBtnSizeMenuVal[3]}},
+-			{"Custom Value", attach, [this](const Input::Event &e)
+-				{
+-					pushAndShowNewCollectValueRangeInputView<int, 0, 30>(attachParams(), e, "Input 0 to 30", "",
++			{"自定义数值", attach, [this](const Input::Event &e)
++				{
++					pushAndShowNewCollectValueRangeInputView<int, 0, 30>(attachParams(), e, "输入 0～30", "",
+ 						[this](CollectTextInputView &, auto val)
+ 						{
+ 							elem.buttonGroup()->layout.xPadding = val;
+@@ -498,7 +498,7 @@
+ 		},
+ 		extraXSize
+ 		{
+-			"Extended H Bounds", attach,
++			"横向触控扩展", attach,
+ 			MenuId{elem.buttonGroup() ? elem.buttonGroup()->layout.xPadding : 0},
+ 			extraXSizeItems,
+ 			{
+@@ -522,9 +522,9 @@
+ 			{touchCtrlExtraBtnSizeMenuName[1], attach, {.id = touchCtrlExtraBtnSizeMenuVal[1]}},
+ 			{touchCtrlExtraBtnSizeMenuName[2], attach, {.id = touchCtrlExtraBtnSizeMenuVal[2]}},
+ 			{touchCtrlExtraBtnSizeMenuName[3], attach, {.id = touchCtrlExtraBtnSizeMenuVal[3]}},
+-			{"Custom Value", attach, [this](const Input::Event &e)
+-				{
+-					pushAndShowNewCollectValueRangeInputView<int, 0, 30>(attachParams(), e, "Input 0 to 30", "",
++			{"自定义数值", attach, [this](const Input::Event &e)
++				{
++					pushAndShowNewCollectValueRangeInputView<int, 0, 30>(attachParams(), e, "输入 0～30", "",
+ 						[this](CollectTextInputView &, auto val)
+ 						{
+ 							elem.buttonGroup()->layout.yPadding = val;
+@@ -539,7 +539,7 @@
+ 		},
+ 		extraYSize
+ 		{
+-			"Extended V Bounds", attach,
++			"纵向触控扩展", attach,
+ 			MenuId{elem.buttonGroup() ? elem.buttonGroup()->layout.yPadding : 0},
+ 			extraYSizeItems,
+ 			{
+@@ -559,7 +559,7 @@
+ 		},
+ 		showBoundingArea
+ 		{
+-			"Show Bounding Area", attach,
++			"显示触控范围", attach,
+ 			elem.buttonGroup() ? elem.buttonGroup()->showsBounds() : false,
+ 			[this](BoolMenuItem &item)
+ 			{
+@@ -570,10 +570,10 @@
+ 		},
+ 		add
+ 		{
+-			"Add Button To This Group", attach,
++			"向此组添加按钮", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				auto multiChoiceView = makeViewWithName<TextTableView>("Add Button", 16);
++				auto multiChoiceView = makeViewWithName<TextTableView>("添加按钮", 16);
+ 				auto &app = this->app();
+ 				addCategories(app, elem, [&](const KeyCategory &cat)
+ 				{
+@@ -596,10 +596,10 @@
+ 		},
+ 		remove
+ 		{
+-			"Remove This Button Group", attach,
++			"移除此按钮组", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowModal(makeView<YesNoAlertView>("Really remove this button group?",
++				pushAndShowModal(makeView<YesNoAlertView>("确定移除此按钮组？",
+ 					YesNoAlertView::Delegates
+ 					{
+ 						.onYes = [this]
+@@ -612,7 +612,7 @@
+ 					}), e);
+ 			}
+ 		},
+-		buttonsHeading{"Buttons In Group", attach}
++		buttonsHeading{"组内按钮", attach}
+ 	{
+ 		reloadItems();
+ 	}
+@@ -691,7 +691,7 @@
+ {
+ public:
+ 	AddNewButtonView(ViewAttachParams attach, TouchConfigView &confView_, VController &vCtrl_):
+-		TableView{"Add New Button Group", attach, buttons},
++		TableView{"添加按钮组", attach, buttons},
+ 		vCtrl{vCtrl_},
+ 		confView{confView_}
+ 	{
+@@ -750,17 +750,17 @@
+ }
+ 
+ TouchConfigView::TouchConfigView(ViewAttachParams attach, VController &vCtrl):
+-	TableView{"On-screen Input Setup", attach, item},
++	TableView{"屏幕按键设置", attach, item},
+ 	vController{vCtrl},
+ 	touchCtrlItem
+ 	{
+-		{"Off",  attach, {.id = VControllerVisibility::OFF}},
+-		{"On",   attach, {.id = VControllerVisibility::ON}},
+-		{"Auto", attach, {.id = VControllerVisibility::AUTO}}
++		{"关闭",  attach, {.id = VControllerVisibility::OFF}},
++		{"开启",   attach, {.id = VControllerVisibility::ON}},
++		{"自动", attach, {.id = VControllerVisibility::AUTO}}
+ 	},
+ 	touchCtrl
+ 	{
+-		"Use Virtual Gamepad", attach,
++		"使用虚拟手柄", attach,
+ 		int(vCtrl.gamepadControlsVisibility()),
+ 		touchCtrlItem,
+ 		{
+@@ -783,7 +783,7 @@
+ 	},
+ 	player
+ 	{
+-		"Virtual Gamepad Player", attach,
++		"虚拟手柄玩家编号", attach,
+ 		int(vCtrl.inputPlayer()),
+ 		playerItems,
+ 		{
+@@ -802,10 +802,10 @@
+ 		{"12mm",  attach, {.id = 1200}},
+ 		{"14mm",  attach, {.id = 1400}},
+ 		{"15mm",  attach, {.id = 1500}},
+-		{"Custom Value", attach,
++		{"自定义数值", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowNewCollectValueRangeInputView<float, 3, 30>(attachParams(), e, "Input 3.0 to 30.0", "",
++				pushAndShowNewCollectValueRangeInputView<float, 3, 30>(attachParams(), e, "输入 3.0～30.0", "",
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						int scaledIntVal = val * 100.0;
+@@ -820,7 +820,7 @@
+ 	},
+ 	size
+ 	{
+-		"Button Size", attach,
++		"按钮大小", attach,
+ 		MenuId{vController.buttonSize()},
+ 		sizeItem,
+ 		{
+@@ -834,7 +834,7 @@
+ 	},
+ 	vibrate
+ 	{
+-		"Vibration", attach,
++		"振动", attach,
+ 		vController.vibrateOnTouchInput(),
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -843,7 +843,7 @@
+ 	},
+ 	showOnTouch
+ 	{
+-		"Show Gamepad If Screen Touched", attach,
++		"触摸屏幕时显示手柄", attach,
+ 		vController.showOnTouchInput(),
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -852,7 +852,7 @@
+ 	},
+ 	highlightPushedButtons
+ 	{
+-		"Highlight Pushed Buttons", attach,
++		"高亮已按下的按钮", attach,
+ 		vController.highlightPushedButtons,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -870,7 +870,7 @@
+ 	},
+ 	alpha
+ 	{
+-		"Blend Amount", attach,
++		"不透明度", attach,
+ 		MenuId{vController.buttonAlpha()},
+ 		alphaItem,
+ 		{
+@@ -879,7 +879,7 @@
+ 	},
+ 	btnPlace
+ 	{
+-		"Set Button Positions", attach,
++		"调整按钮位置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShowModal(makeView<PlaceVControlsView>(vController), e);
+@@ -887,7 +887,7 @@
+ 	},
+ 	placeVideo
+ 	{
+-		"Set Video Position", attach,
++		"调整画面位置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(!system().hasContent())
+@@ -897,7 +897,7 @@
+ 	},
+ 	addButton
+ 	{
+-		"Add New Button Group", attach,
++		"添加按钮组", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			pushAndShow(makeView<AddNewButtonView>(*this, vController), e);
+@@ -905,7 +905,7 @@
+ 	},
+ 	allowButtonsPastContentBounds
+ 	{
+-		"Allow Buttons In Display Cutout Area", attach,
++		"允许按钮使用屏幕缺口区域", attach,
+ 		vController.allowButtonsPastContentBounds(),
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -915,10 +915,10 @@
+ 	},
+ 	resetEmuPositions
+ 	{
+-		"Reset Emulator Button Positions", attach,
++		"恢复游戏按钮位置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShowModal(makeView<YesNoAlertView>("Reset buttons to default positions?",
++			pushAndShowModal(makeView<YesNoAlertView>("将按钮恢复到默认位置？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -931,10 +931,10 @@
+ 	},
+ 	resetEmuGroups
+ 	{
+-		"Reset Emulator Button Groups", attach,
++		"恢复游戏按钮组", attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShowModal(makeView<YesNoAlertView>("Reset buttons groups to default?",
++			pushAndShowModal(makeView<YesNoAlertView>("将按钮组恢复默认？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -948,10 +948,10 @@
+ 	},
+ 	resetUIPositions
+ 	{
+-		"Reset UI Positions", attach,
++		"恢复界面按钮位置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShowModal(makeView<YesNoAlertView>("Reset buttons to default positions?",
++			pushAndShowModal(makeView<YesNoAlertView>("将按钮恢复到默认位置？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -964,10 +964,10 @@
+ 	},
+ 	resetUIGroups
+ 	{
+-		"Reset UI Groups", attach,
++		"恢复界面按钮组", attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShowModal(makeView<YesNoAlertView>("Reset buttons groups to default?",
++			pushAndShowModal(makeView<YesNoAlertView>("将按钮组恢复默认？",
+ 				YesNoAlertView::Delegates
+ 				{
+ 					.onYes = [this]
+@@ -981,15 +981,15 @@
+ 	},
+ 	devButtonsHeading
+ 	{
+-		"Emulator Button Groups", attach
++		"游戏按钮组", attach
+ 	},
+ 	uiButtonsHeading
+ 	{
+-		"UI Button Groups", attach
++		"界面按钮组", attach
+ 	},
+ 	otherHeading
+ 	{
+-		"Other Options", attach
++		"其他设置", attach
+ 	}
+ {
+ 	reloadItems();
+--- a/EmuFramework/src/gui/VideoOptionView.cc
++++ b/EmuFramework/src/gui/VideoOptionView.cc
+@@ -40,14 +40,14 @@
+ }
+ 
+ VideoOptionView::VideoOptionView(ViewAttachParams attach, EmuVideoLayer &videoLayer_, bool customMenu):
+-	TableView{"Video Options", attach, item},
++	TableView{"画面设置", attach, item},
+ 	videoLayer{videoLayer_},
+ 	textureBufferModeItem
+ 	{
+ 		[&]
+ 		{
+ 			decltype(textureBufferModeItem) items;
+-			items.emplace_back("Auto (Set optimal mode)", attach, [this](View &view)
++			items.emplace_back("自动（使用最佳模式）", attach, [this](View &view)
+ 			{
+ 				app().textureBufferMode = Gfx::TextureBufferMode::DEFAULT;
+ 				auto defaultMode = renderer().evalTextureBufferMode();
+@@ -69,7 +69,7 @@
+ 	},
+ 	textureBufferMode
+ 	{
+-		"GPU Copy Mode", attach,
++		"图形复制模式", attach,
+ 		MenuId{renderer().evalTextureBufferMode(app().textureBufferMode)},
+ 		textureBufferModeItem
+ 	},
+@@ -88,19 +88,19 @@
+ 			}, MenuItem::Config{.id = std::bit_cast<MenuId>(1.f)});
+ 			if(AppMeta::hasRectangularPixels)
+ 			{
+-				aspectRatioItems.emplace_back("Square Pixels", attach, [this]()
++				aspectRatioItems.emplace_back("方形像素", attach, [this]()
+ 				{
+ 					app().setVideoAspectRatio(-1);
+ 				}, MenuItem::Config{.id = std::bit_cast<MenuId>(-1.f)});
+ 			}
+-			aspectRatioItems.emplace_back("Fill Display", attach, [this]()
++			aspectRatioItems.emplace_back("填满屏幕", attach, [this]()
+ 			{
+ 				app().setVideoAspectRatio(0);
+ 			}, MenuItem::Config{.id = 0});
+-			aspectRatioItems.emplace_back("Custom Value", attach, [this](const Input::Event &e)
++			aspectRatioItems.emplace_back("自定义数值", attach, [this](const Input::Event &e)
+ 			{
+ 				pushAndShowNewCollectValueInputView<std::pair<float, float>>(attachParams(), e,
+-					"Input decimal or fraction", "",
++					"输入小数或分数", "",
+ 					[this](CollectTextInputView&, auto val)
+ 					{
+ 						float ratio = val.first / val.second;
+@@ -112,7 +112,7 @@
+ 						}
+ 						else
+ 						{
+-							app().postErrorMessage("Value not in range");
++							app().postErrorMessage("数值超出范围");
+ 							return false;
+ 						}
+ 					});
+@@ -123,7 +123,7 @@
+ 	},
+ 	aspectRatio
+ 	{
+-		"Aspect Ratio", attach,
++		"画面比例", attach,
+ 		std::bit_cast<MenuId>(app().videoAspectRatio()),
+ 		aspectRatioItem,
+ 		{
+@@ -143,12 +143,12 @@
+ 		{"100%",                  attach, {.id = 100}},
+ 		{"90%",                   attach, {.id = 90}},
+ 		{"80%",                   attach, {.id = 80}},
+-		{"Integer-only",          attach, {.id = optionContentScaleIntegerOnly}},
+-		{"Integer-only (Height)", attach, {.id = optionContentScaleIntegerOnlyY}},
+-		{"Custom Value", attach,
++		{"整数倍缩放",          attach, {.id = optionContentScaleIntegerOnly}},
++		{"高度整数倍缩放", attach, {.id = optionContentScaleIntegerOnlyY}},
++		{"自定义数值", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowNewCollectValueRangeInputView<int, 10, 200>(attachParams(), e, "Input 10 to 200", "",
++				pushAndShowNewCollectValueRangeInputView<int, 10, 200>(attachParams(), e, "输入 10～200", "",
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						app().setContentScale(val);
+@@ -162,7 +162,7 @@
+ 	},
+ 	contentScale
+ 	{
+-		"Content Scale", attach,
++		"游戏画面缩放", attach,
+ 		MenuId{videoLayer_.scale},
+ 		contentScaleItems,
+ 		{
+@@ -183,10 +183,10 @@
+ 		{"100%", attach, {.id = 100}},
+ 		{"95%", attach,  {.id = 95}},
+ 		{"90%", attach,  {.id = 90}},
+-		{"Custom Value", attach,
++		{"自定义数值", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowNewCollectValueRangeInputView<int, 50, 100>(attachParams(), e, "Input 50 to 100", "",
++				pushAndShowNewCollectValueRangeInputView<int, 50, 100>(attachParams(), e, "输入 50～100", "",
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						app().setMenuScale(val);
+@@ -200,7 +200,7 @@
+ 	},
+ 	menuScale
+ 	{
+-		"Menu Scale", attach,
++		"菜单缩放", attach,
+ 		MenuId{app().menuScale},
+ 		menuScaleItems,
+ 		{
+@@ -214,15 +214,15 @@
+ 	},
+ 	contentRotationItem
+ 	{
+-		{"Auto",        attach, {.id = Rotation::ANY}},
+-		{"Standard",    attach, {.id = Rotation::UP}},
+-		{"90° Right",   attach, {.id = Rotation::RIGHT}},
+-		{"Upside Down", attach, {.id = Rotation::DOWN}},
+-		{"90° Left",    attach, {.id = Rotation::LEFT}},
++		{"自动",        attach, {.id = Rotation::ANY}},
++		{"标准",    attach, {.id = Rotation::UP}},
++		{"向右旋转 90°",   attach, {.id = Rotation::RIGHT}},
++		{"旋转 180°", attach, {.id = Rotation::DOWN}},
++		{"向左旋转 90°",    attach, {.id = Rotation::LEFT}},
+ 	},
+ 	contentRotation
+ 	{
+-		"Content Rotation", attach,
++		"游戏画面旋转", attach,
+ 		MenuId{app().contentRotation.value()},
+ 		contentRotationItem,
+ 		{
+@@ -231,7 +231,7 @@
+ 	},
+ 	placeVideo
+ 	{
+-		"Set Video Position", attach,
++		"调整画面位置", attach,
+ 		[this](const Input::Event &e)
+ 		{
+ 			if(!system().hasContent())
+@@ -241,9 +241,9 @@
+ 	},
+ 	imgFilter
+ 	{
+-		"Image Interpolation", attach,
++		"图像插值", attach,
+ 		videoLayer_.usingLinearFilter(),
+-		"None", "Linear",
++		"无", "线性",
+ 		[this](BoolMenuItem &item)
+ 		{
+ 			videoLayer.setLinearFilter(item.flipBoolValue(*this));
+@@ -252,16 +252,16 @@
+ 	},
+ 	imgEffectItem
+ 	{
+-		{"Off",         attach, {.id = ImageEffectId::DIRECT}},
++		{"关闭",         attach, {.id = ImageEffectId::DIRECT}},
+ 		{"hq2x",        attach, {.id = ImageEffectId::HQ2X}},
+ 		{"Scale2x",     attach, {.id = ImageEffectId::SCALE2X}},
+-		{"Prescale 2x", attach, {.id = ImageEffectId::PRESCALE2X}},
+-		{"Prescale 3x", attach, {.id = ImageEffectId::PRESCALE3X}},
+-		{"Prescale 4x", attach, {.id = ImageEffectId::PRESCALE4X}},
++		{"预缩放两倍", attach, {.id = ImageEffectId::PRESCALE2X}},
++		{"预缩放三倍", attach, {.id = ImageEffectId::PRESCALE3X}},
++		{"预缩放四倍", attach, {.id = ImageEffectId::PRESCALE4X}},
+ 	},
+ 	imgEffect
+ 	{
+-		"Image Effect", attach,
++		"图像效果", attach,
+ 		MenuId{videoLayer_.effectId()},
+ 		imgEffectItem,
+ 		{
+@@ -274,18 +274,18 @@
+ 	},
+ 	overlayEffectItem
+ 	{
+-		{"Off",            attach, {.id = 0}},
+-		{"Scanlines",      attach, {.id = ImageOverlayId::SCANLINES}},
+-		{"Scanlines 2x",   attach, {.id = ImageOverlayId::SCANLINES_2}},
+-		{"LCD Grid",       attach, {.id = ImageOverlayId::LCD}},
+-		{"CRT Mask",       attach, {.id = ImageOverlayId::CRT_MASK}},
+-		{"CRT Mask .5x",   attach, {.id = ImageOverlayId::CRT_MASK_2}},
+-		{"CRT Grille",     attach, {.id = ImageOverlayId::CRT_GRILLE}},
+-		{"CRT Grille .5x", attach, {.id = ImageOverlayId::CRT_GRILLE_2}}
++		{"关闭",            attach, {.id = 0}},
++		{"扫描线",      attach, {.id = ImageOverlayId::SCANLINES}},
++		{"双倍扫描线",   attach, {.id = ImageOverlayId::SCANLINES_2}},
++		{"液晶网格",       attach, {.id = ImageOverlayId::LCD}},
++		{"显像管遮罩",       attach, {.id = ImageOverlayId::CRT_MASK}},
++		{"半倍显像管遮罩",   attach, {.id = ImageOverlayId::CRT_MASK_2}},
++		{"显像管栅格",     attach, {.id = ImageOverlayId::CRT_GRILLE}},
++		{"半倍显像管栅格", attach, {.id = ImageOverlayId::CRT_GRILLE_2}}
+ 	},
+ 	overlayEffect
+ 	{
+-		"Overlay Effect", attach,
++		"叠加效果", attach,
+ 		MenuId{videoLayer_.overlayEffectId()},
+ 		overlayEffectItem,
+ 		{
+@@ -302,10 +302,10 @@
+ 		{"75%",  attach, {.id = 75}},
+ 		{"50%",  attach, {.id = 50}},
+ 		{"25%",  attach, {.id = 25}},
+-		{"Custom Value", attach,
++		{"自定义数值", attach,
+ 			[this](const Input::Event &e)
+ 			{
+-				pushAndShowNewCollectValueRangeInputView<int, 0, 100>(attachParams(), e, "Input 0 to 100", "",
++				pushAndShowNewCollectValueRangeInputView<int, 0, 100>(attachParams(), e, "输入 0～100", "",
+ 					[this](CollectTextInputView &, auto val)
+ 					{
+ 						videoLayer.setOverlayIntensity(val / 100.f);
+@@ -320,7 +320,7 @@
+ 	},
+ 	overlayEffectLevel
+ 	{
+-		"Overlay Effect Level", attach,
++		"叠加效果强度", attach,
+ 		MenuId{videoLayer_.overlayIntensity() * 100.f},
+ 		overlayEffectLevelItem,
+ 		{
+@@ -338,13 +338,13 @@
+ 	},
+ 	imgEffectPixelFormatItem
+ 	{
+-		{"Auto (Match display format)", attach, {.id = PixelFormatId::Unset}},
++		{"自动（匹配显示格式）", attach, {.id = PixelFormatId::Unset}},
+ 		{"RGBA8888",                    attach, {.id = PixelFormatId::RGBA8888}},
+ 		{"RGB565",                      attach, {.id = PixelFormatId::RGB565}},
+ 	},
+ 	imgEffectPixelFormat
+ 	{
+-		"Effect Color Format", attach,
++		"特效颜色格式", attach,
+ 		MenuId{app().imageEffectPixelFormat.value()},
+ 		imgEffectPixelFormatItem,
+ 		{
+@@ -376,13 +376,13 @@
+ 				auto conf = unpackDrawableConfig(item.id);
+ 				if(!app().setWindowDrawableConfig(conf))
+ 				{
+-					app().postMessage("Restart app for option to take effect");
++					app().postMessage("重启应用后生效");
+ 					return;
+ 				}
+ 				renderPixelFormat.updateDisplayString();
+ 				imgEffectPixelFormat.updateDisplayString();
+ 			};
+-			items.emplace_back("Auto", attach, setWindowDrawableConfigDel, MenuItem::Config{.id = 0});
++			items.emplace_back("自动", attach, setWindowDrawableConfigDel, MenuItem::Config{.id = 0});
+ 			for(auto desc: renderer().supportedDrawableConfigs())
+ 			{
+ 				items.emplace_back(desc.name, attach, setWindowDrawableConfigDel, MenuItem::Config{.id = pack(desc.config)});
+@@ -392,7 +392,7 @@
+ 	},
+ 	windowPixelFormat
+ 	{
+-		"Display Color Format", attach,
++		"显示颜色格式", attach,
+ 		MenuId{pack(app().windowDrawableConfig)},
+ 		windowPixelFormatItem,
+ 		{
+@@ -410,7 +410,7 @@
+ 	},
+ 	secondDisplay
+ 	{
+-		"2nd Window (for testing only)", attach,
++		"第二窗口（仅用于测试）", attach,
+ 		false,
+ 		[this](BoolMenuItem &item)
+ 		{
+@@ -419,9 +419,9 @@
+ 	},
+ 	showOnSecondScreen
+ 	{
+-		"External Screen", attach,
++		"外接屏幕", attach,
+ 		app().showOnSecondScreen,
+-		"OS Managed", "Emu Content",
++		"由系统管理", "游戏画面",
+ 		[this](BoolMenuItem &item)
+ 		{
+ 			app().showOnSecondScreen = item.flipBoolValue(*this);
+@@ -431,13 +431,13 @@
+ 	},
+ 	renderPixelFormatItem
+ 	{
+-		{"Auto (Match display format)", attach, {.id = PixelFormatId::Unset}},
++		{"自动（匹配显示格式）", attach, {.id = PixelFormatId::Unset}},
+ 		{"RGBA8888",                    attach, {.id = PixelFormatId::RGBA8888}},
+ 		{"RGB565",                      attach, {.id = PixelFormatId::RGB565}},
+ 	},
+ 	renderPixelFormat
+ 	{
+-		"Render Color Format", attach,
++		"渲染颜色格式", attach,
+ 		MenuId{app().renderPixelFormat.value().id},
+ 		renderPixelFormatItem,
+ 		{
+@@ -456,41 +456,41 @@
+ 	brightnessItem
+ 	{
+ 		{
+-			"Default", attach, [this](View &v)
++			"默认", attach, [this](View &v)
+ 			{
+ 				videoLayer.setBrightness(1.f, ImageChannel::All);
+ 				setAllColorLevelsSelected(MenuId{100});
+ 				v.dismiss();
+ 			}
+ 		},
+-		{"Custom Value", attach, setVideoBrightnessCustomDel(ImageChannel::All)},
++		{"自定义数值", attach, setVideoBrightnessCustomDel(ImageChannel::All)},
+ 	},
+ 	redItem
+ 	{
+-		{"Default", attach, [this](){ videoLayer.setBrightness(1.f, ImageChannel::Red); }, {.id = 100}},
+-		{"Custom Value", attach, setVideoBrightnessCustomDel(ImageChannel::Red), {.id = defaultMenuId}},
++		{"默认", attach, [this](){ videoLayer.setBrightness(1.f, ImageChannel::Red); }, {.id = 100}},
++		{"自定义数值", attach, setVideoBrightnessCustomDel(ImageChannel::Red), {.id = defaultMenuId}},
+ 	},
+ 	greenItem
+ 	{
+-		{"Default", attach, [this](){ videoLayer.setBrightness(1.f, ImageChannel::Green); }, {.id = 100}},
+-		{"Custom Value", attach, setVideoBrightnessCustomDel(ImageChannel::Green), {.id = defaultMenuId}},
++		{"默认", attach, [this](){ videoLayer.setBrightness(1.f, ImageChannel::Green); }, {.id = 100}},
++		{"自定义数值", attach, setVideoBrightnessCustomDel(ImageChannel::Green), {.id = defaultMenuId}},
+ 	},
+ 	blueItem
+ 	{
+-		{"Default", attach, [this](){ videoLayer.setBrightness(1.f, ImageChannel::Blue); }, {.id = 100}},
+-		{"Custom Value", attach, setVideoBrightnessCustomDel(ImageChannel::Blue), {.id = defaultMenuId}},
++		{"默认", attach, [this](){ videoLayer.setBrightness(1.f, ImageChannel::Blue); }, {.id = 100}},
++		{"自定义数值", attach, setVideoBrightnessCustomDel(ImageChannel::Blue), {.id = defaultMenuId}},
+ 	},
+ 	brightness
+ 	{
+-		"Set All Levels", attach,
++		"设置全部颜色通道", attach,
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShow(makeViewWithName<TableView>("All Levels", brightnessItem), e);
++			pushAndShow(makeViewWithName<TableView>("全部通道", brightnessItem), e);
+ 		}
+ 	},
+ 	red
+ 	{
+-		"Red", attach,
++		"红色", attach,
+ 		MenuId{videoLayer_.channelBrightnessAsInt(ImageChannel::Red)},
+ 		redItem,
+ 		{
+@@ -503,7 +503,7 @@
+ 	},
+ 	green
+ 	{
+-		"Green", attach,
++		"绿色", attach,
+ 		MenuId{videoLayer_.channelBrightnessAsInt(ImageChannel::Green)},
+ 		greenItem,
+ 		{
+@@ -516,7 +516,7 @@
+ 	},
+ 	blue
+ 	{
+-		"Blue", attach,
++		"蓝色", attach,
+ 		MenuId{videoLayer_.channelBrightnessAsInt(ImageChannel::Blue)},
+ 		blueItem,
+ 		{
+@@ -527,9 +527,9 @@
+ 			}
+ 		},
+ 	},
+-	colorLevelsHeading{"Color Levels", attach},
+-	advancedHeading{"Advanced", attach},
+-	systemSpecificHeading{"System-specific", attach}
++	colorLevelsHeading{"颜色通道强度", attach},
++	advancedHeading{"高级", attach},
++	systemSpecificHeading{"主机专用", attach}
+ {
+ 	if(!customMenu)
+ 	{
+@@ -579,7 +579,7 @@
+ {
+ 	return [=, this](const Input::Event &e)
+ 	{
+-		pushAndShowNewCollectValueRangeInputView<int, 0, 200>(attachParams(), e, "Input 0 to 200", "",
++		pushAndShowNewCollectValueRangeInputView<int, 0, 200>(attachParams(), e, "输入 0～200", "",
+ 			[=, this](CollectTextInputView &, auto val)
+ 			{
+ 				videoLayer.setBrightness(val / 100.f, ch);
+--- a/EmuFramework/src/InputDeviceConfig.cc
++++ b/EmuFramework/src/InputDeviceConfig.cc
+@@ -25,9 +25,9 @@
+ 
+ static StaticString<16> uniqueCustomConfigName(auto &customKeyConfigs)
+ {
+-	for(auto i: iotaCount(100)) // Try up to "Custom 99"
+-	{
+-		auto name = format<StaticString<16>>("Custom {}", i+1);
++	for(auto i: iotaCount(100)) // Try up to "自定义 99"
++	{
++		auto name = format<StaticString<16>>("自定义 {}", i+1);
+ 		std::string_view nameStr{name};
+ 		// Check if this name is free
+ 		log.info("checking:{}", name);
+@@ -151,7 +151,7 @@
+ 		log.info("current config not mutable, creating one");
+ 		auto name = uniqueCustomConfigName(mgr.customKeyConfigs);
+ 		conf = setKeyConfCopiedFromExisting(mgr, name);
+-		app.postMessage(3, false, std::format("Automatically created profile: {}", conf->name));
++		app.postMessage(3, false, std::format("已自动创建方案：{}", conf->name));
+ 	}
+ 	return conf;
+ }
+--- a/EmuFramework/src/InputDeviceConfig.hh
++++ b/EmuFramework/src/InputDeviceConfig.hh
+@@ -51,7 +51,7 @@
+ 	{
+ 		if(sessionSavedConf)
+ 			return sessionSavedConf->keyConfName;
+-		else return "Default";
++		else return "默认";
+ 	}
+ 	void setSessionKeyConfName(InputManager&, std::string_view name);
+ 	KeyConfig *mutableKeyConf(InputManager&) const;
+--- a/EmuFramework/src/vcontrols/VControllerButtonGroup.cc
++++ b/EmuFramework/src/vcontrols/VControllerButtonGroup.cc
+@@ -206,7 +206,7 @@
+ static std::string namesString(auto &buttons, const InputManager &app)
+ {
+ 	if(buttons.empty())
+-		return "Empty Group";
++		return "空按钮组";
+ 	std::string s{buttons.front().name(app)};
+ 	for(const auto &b : buttons | std::ranges::views::drop(1))
+ 	{
+--- a/EmuFramework/src/VideoImageEffect.cc
++++ b/EmuFramework/src/VideoImageEffect.cc
+@@ -38,12 +38,12 @@
+ {
+ 	switch(id)
+ 	{
+-		case ImageEffectId::DIRECT: return "Direct";
++		case ImageEffectId::DIRECT: return "直接输出";
+ 		case ImageEffectId::HQ2X: return "HQ2X";
+ 		case ImageEffectId::SCALE2X: return "Scale2X";
+-		case ImageEffectId::PRESCALE2X: return "Prescale 2X";
+-		case ImageEffectId::PRESCALE3X: return "Prescale 3X";
+-		case ImageEffectId::PRESCALE4X: return "Prescale 4X";
++		case ImageEffectId::PRESCALE2X: return "预缩放两倍";
++		case ImageEffectId::PRESCALE3X: return "预缩放三倍";
++		case ImageEffectId::PRESCALE4X: return "预缩放四倍";
+ 	}
+ 	return nullptr;
+ }
+@@ -165,7 +165,7 @@
+ 		{.accessHint = IOAccessHint::All}).buffer().stringView());
+ 	if(!vShader)
+ 	{
+-		throw std::runtime_error{"GPU rejected shader (vertex compile error)"};
++		throw std::runtime_error{"图形驱动不支持此效果（顶点着色器编译失败）"};
+ 	}
+ 
+ 	auto fShader = makeEffectFragmentShader(r,
+@@ -173,7 +173,7 @@
+ 		{.accessHint = IOAccessHint::All}).buffer().stringView());
+ 	if(!fShader)
+ 	{
+-		throw std::runtime_error{"GPU rejected shader (fragment compile error)"};
++		throw std::runtime_error{"图形驱动不支持此效果（片段着色器编译失败）"};
+ 	}
+ 	Gfx::UniformLocationDesc uniformDescs[]
+ 	{
+@@ -184,7 +184,7 @@
+ 	prog = {r.task(), vShader, fShader, {.hasTexture = true}, uniformDescs};
+ 	if(!prog)
+ 	{
+-		throw std::runtime_error{"GPU rejected shader (link error)"};
++		throw std::runtime_error{"图形驱动不支持此效果（着色器链接失败）"};
+ 	}
+ 	updateProgramUniforms(r);
+ }
+--- a/imagine/include/imagine/gui/AlertView.hh
++++ b/imagine/include/imagine/gui/AlertView.hh
+@@ -92,7 +92,7 @@
+ 		} {}
+ 
+ 	YesNoAlertView(ViewAttachParams attach, UTF16Convertible auto &&label, Delegates delegates):
+-		YesNoAlertView{attach, IG_forward(label), u"Yes", u"No", delegates} {}
++		YesNoAlertView{attach, IG_forward(label), u"确定", u"取消", delegates} {}
+ 
+ 	void setOnYes(TextMenuItem::SelectDelegate del);
+ 	void setOnNo(TextMenuItem::SelectDelegate del);
+--- a/imagine/include/imagine/gui/MenuItem.hh
++++ b/imagine/include/imagine/gui/MenuItem.hh
+@@ -283,7 +283,7 @@
+ 
+ 	BoolMenuItem(UTF16Convertible auto &&name, ViewAttachParams attach, bool val,
+ 		SelectDelegate onSelect, Config conf = Config{}):
+-		BaseDualTextMenuItem{IG_forward(name), val ? u"On" : u"Off", attach, conf},
++		BaseDualTextMenuItem{IG_forward(name), val ? u"开启" : u"关闭", attach, conf},
+ 		onSelect{onSelect}
+ 	{
+ 		if(val)
+@@ -311,7 +311,7 @@
+ 	bool inputEvent(const Input::Event&, ViewInputEventParams) override;
+ 
+ protected:
+-	UTF16String offStr{u"Off"}, onStr{u"On"};
++	UTF16String offStr{u"关闭"}, onStr{u"开启"};
+ };
+ 
+ class MultiChoiceMenuItem : public BaseDualTextMenuItem
+--- a/imagine/src/gui/FSPicker.cc
++++ b/imagine/src/gui/FSPicker.cc
+@@ -212,7 +212,7 @@
+ 	}
+ 	else
+ 	{
+-		fileTableView().resetName("Select File Location");
++		fileTableView().resetName("选择文件位置");
+ 	}
+ 	if(viewRect().x)
+ 		place();
+@@ -220,7 +220,7 @@
+ 
+ void FSPicker::setEmptyPath()
+ {
+-	setEmptyPath("No folder is set");
++	setEmptyPath("尚未设置文件夹");
+ }
+ 
+ void FSPicker::setPath(CStringView path, FS::RootPathInfo rootInfo, const Input::Event &e)
+@@ -333,7 +333,7 @@
+ 	public:
+ 		FileLocationsTextTableView(ViewAttachParams attach,
+ 			std::vector<FS::PathLocation> locations, size_t customItems):
+-				TextTableView{"File Locations", attach, locations.size() + customItems},
++				TextTableView{"文件位置", attach, locations.size() + customItems},
+ 				locations_{std::move(locations)} {}
+ 		const std::vector<FS::PathLocation> &locations() const { return locations_; }
+ 
+@@ -343,10 +343,10 @@
+ 
+ 	int customItems = 1 + Config::envIsLinux + appContext().hasSystemPathPicker() + appContext().hasSystemDocumentPicker();
+ 	auto view = makeView<FileLocationsTextTableView>(appContext().rootFileLocations(), customItems);
+-	static constexpr std::string_view failedSystemPickerMsg = "This device doesn't have a document browser, please select a media folder instead";
++	static constexpr std::string_view failedSystemPickerMsg = "此设备没有系统文件选择器，请选择媒体文件夹";
+ 	if(appContext().hasSystemPathPicker())
+ 	{
+-		view->appendItem("Browse For Folder",
++		view->appendItem("浏览文件夹",
+ 			[this](View& view, const Input::Event&)
+ 			{
+ 				if(!appContext().showSystemPathPicker())
+@@ -358,7 +358,7 @@
+ 	}
+ 	if(mode_ != Mode::DIR && appContext().hasSystemDocumentPicker())
+ 	{
+-		view->appendItem("Browse For File",
++		view->appendItem("浏览文件",
+ 			[this](View& view, const Input::Event&)
+ 			{
+ 				if(!appContext().showSystemDocumentPicker())
+@@ -385,18 +385,18 @@
+ 	}
+ 	if(Config::envIsLinux)
+ 	{
+-		view->appendItem("Root Filesystem",
++		view->appendItem("文件系统根目录",
+ 			[this](View& view, const Input::Event& e)
+ 			{
+ 				changeDirByInput("/", {}, e, DepthMode::reset);
+ 				view.dismiss();
+ 			});
+ 	}
+-	view->appendItem("Custom Path",
++	view->appendItem("自定义路径",
+ 		[this](const Input::Event& e)
+ 		{
+ 			auto textInputView = makeView<CollectTextInputView>(
+-				"Input a directory path", root.path, Gfx::TextureSpan{},
++				"输入文件夹路径", root.path, Gfx::TextureSpan{},
+ 				[this](CollectTextInputView &view, const char *str)
+ 				{
+ 					if(!str || !std::strlen(str))
+@@ -556,7 +556,7 @@
+ 		}
+ 		else // no entries, show a message instead
+ 		{
+-			msgText.resetString("Empty Directory");
++			msgText.resetString("空文件夹");
+ 			msgText.compile();
+ 		}
+ 	}
+@@ -565,7 +565,7 @@
+ 		log.error("can't open:{}", path);
+ 		auto ec = err.code();
+ 		std::string_view extraMsg = mode_ == Mode::FILE_IN_DIR ? "" : "\nPick a path from the top bar";
+-		msgText.resetString(std::format("Can't open directory:\n{}{}", ec.message(), extraMsg));
++		msgText.resetString(std::format("无法打开文件夹：\n{}{}", ec.message(), extraMsg));
+ 		msgText.compile();
+ 	}
+ }
+--- a/MD.emu/metadata/conf.mk
++++ b/MD.emu/metadata/conf.mk
+@@ -1,8 +1,8 @@
+ include $(EMUFRAMEWORK_PATH)/metadata/conf.mk
+-metadata_name = MD.emu
++metadata_name = MD数值搜索中文版
+ metadata_exec = mdemu
+ metadata_pkgName = MdEmu
+ metadata_supportedFileExtensions += smd md gen sms cue iso chd
+-metadata_id = com.explusalpha.MdEmu
++metadata_id = org.mdemu.cnsearch
+ metadata_vendor = Robert Broglia
+ pnd_metadata_description = Sega Genesis/Mega Drive emulator using components from Genesis Plus and various other projects
+\ No newline at end of file
+--- a/MD.emu/src/main/AppMeta.cc
++++ b/MD.emu/src/main/AppMeta.cc
+@@ -85,10 +85,10 @@
+ {
+ 	static constexpr std::array categories
+ 	{
+-		KeyCategory{"Gamepad", gpKeyInfo},
+-		KeyCategory{"Gamepad 2", gp2KeyInfo, 1},
+-		KeyCategory{"Gamepad 3", gp3KeyInfo, 2},
+-		KeyCategory{"Gamepad 4", gp4KeyInfo, 3},
++		KeyCategory{"手柄", gpKeyInfo},
++		KeyCategory{"手柄二", gp2KeyInfo, 1},
++		KeyCategory{"手柄三", gp3KeyInfo, 2},
++		KeyCategory{"手柄四", gp4KeyInfo, 3},
+ 	};
+ 	return categories;
+ }
+@@ -97,12 +97,12 @@
+ {
+ 	switch(MdKey(c))
+ 	{
+-		case MdKey::Up: return "Up";
+-		case MdKey::Right: return "Right";
+-		case MdKey::Down: return "Down";
+-		case MdKey::Left: return "Left";
+-		case MdKey::Mode: return "Mode";
+-		case MdKey::Start: return "Start";
++		case MdKey::Up: return "上";
++		case MdKey::Right: return "右";
++		case MdKey::Down: return "下";
++		case MdKey::Left: return "左";
++		case MdKey::Mode: return "模式";
++		case MdKey::Start: return "开始";
+ 		case MdKey::A: return "A";
+ 		case MdKey::B: return "B";
+ 		case MdKey::C: return "C";
+@@ -221,13 +221,13 @@
+ {
+ 	static constexpr std::array gamepadComponents
+ 	{
+-		InputComponentDesc{"D-Pad", dpadKeyInfo, InputComponent::dPad, LB2DO},
+-		InputComponentDesc{"Face Buttons", faceKeyInfo, InputComponent::button, RB2DO},
+-		InputComponentDesc{"Mode", {&centerKeyInfo[0], 1}, InputComponent::button, LB2DO},
+-		InputComponentDesc{"Start", {&centerKeyInfo[1], 1}, InputComponent::button, RB2DO},
+-		InputComponentDesc{"Mode/Start", centerKeyInfo, InputComponent::button, CB2DO, {.altConfig = true}},
+-	};
+-	static constexpr SystemInputDeviceDesc gamepadDesc{"Gamepad", gamepadComponents};
++		InputComponentDesc{"方向键", dpadKeyInfo, InputComponent::dPad, LB2DO},
++		InputComponentDesc{"面板按钮", faceKeyInfo, InputComponent::button, RB2DO},
++		InputComponentDesc{"模式", {&centerKeyInfo[0], 1}, InputComponent::button, LB2DO},
++		InputComponentDesc{"开始", {&centerKeyInfo[1], 1}, InputComponent::button, RB2DO},
++		InputComponentDesc{"模式／开始", centerKeyInfo, InputComponent::button, CB2DO, {.altConfig = true}},
++	};
++	static constexpr SystemInputDeviceDesc gamepadDesc{"手柄", gamepadComponents};
+ 	return gamepadDesc;
+ }
+ 
+--- a/MD.emu/src/main/Cheats.cc
++++ b/MD.emu/src/main/Cheats.cc
+@@ -527,13 +527,13 @@
+ {
+ 	if(std::strlen(desc.str) > 11)
+ 	{
+-		app.postMessage(true, "Code is too long");
++		app.postMessage(true, "代码过长");
+ 		return {};
+ 	}
+ 	CheatCode code{toUpperCase<CheatCodeString>(desc.str)};
+ 	if(!decodeCheat(code.text.data(), code.address, code.data, code.origData))
+ 	{
+-		app.postMessage(true, "Invalid code");
++		app.postMessage(true, "代码无效");
+ 		return {};
+ 	}
+ 	auto& c = cheatList.emplace_back(Cheat{.name = name});
+@@ -567,7 +567,7 @@
+ 	CheatCode code{toUpperCase<CheatCodeString>(desc.str)};
+ 	if(!decodeCheat(code.text.data(), code.address, code.data, code.origData))
+ 	{
+-		app.postMessage(true, "Invalid code");
++		app.postMessage(true, "代码无效");
+ 		return {};
+ 	}
+ 	cheatPtr->codes.emplace_back(std::move(code));
+@@ -581,7 +581,7 @@
+ 	auto codeStr = toUpperCase<CheatCodeString>(desc.str);
+ 	if(!decodeCheat(codeStr.data(), c.address, c.data, c.origData))
+ 	{
+-		app.postMessage(true, "Invalid code");
++		app.postMessage(true, "代码无效");
+ 		return false;
+ 	}
+ 	c.text = codeStr;
+--- a/MD.emu/src/main/EmuMenuViews.cc
++++ b/MD.emu/src/main/EmuMenuViews.cc
+@@ -14,6 +14,8 @@
+ 	along with MD.emu.  If not, see <http://www.gnu.org/licenses/> */
+ 
+ #include "genplus-config.h"
++#include "genesis.h"
++#include "RamSearch.hh"
+ #include "input.h"
+ #include "system.h"
+ #include "io_ctrl.h"
+@@ -29,11 +31,13 @@
+ using namespace IG;
+ using MainAppHelper = EmuAppHelperBase<MainApp>;
+ 
++#include "RamSearchViews.inc"
++
+ class ConsoleOptionView : public TableView, public MainAppHelper
+ {
+ 	BoolMenuItem sixButtonPad
+ 	{
+-		"6-button Gamepad", attachParams(),
++		"六键手柄", attachParams(),
+ 		(bool)system().option6BtnPad,
+ 		[this](BoolMenuItem &item, View &, Input::Event e)
+ 		{
+@@ -45,7 +49,7 @@
+ 
+ 	BoolMenuItem multitap
+ 	{
+-		"4-Player Adapter", attachParams(),
++		"四人游戏适配器", attachParams(),
+ 		(bool)system().optionMultiTap,
+ 		[this](BoolMenuItem &item, View &, Input::Event e)
+ 		{
+@@ -61,20 +65,20 @@
+ 			case SYSTEM_MENACER: return "Menacer";
+ 			case SYSTEM_JUSTIFIER: return "Justifier";
+ 		}
+-		return "Gamepad";
++		return "手柄";
+ 	}
+ 
+ 	TextMenuItem inputPortsItem[4]
+ 	{
+-		{"Auto",      attachParams(), setInputPortsDel(-1, -1), {.id = -1}},
+-		{"Gamepads",  attachParams(), setInputPortsDel(SYSTEM_MD_GAMEPAD, SYSTEM_MD_GAMEPAD), {.id = SYSTEM_MD_GAMEPAD}},
++		{"自动",      attachParams(), setInputPortsDel(-1, -1), {.id = -1}},
++		{"手柄",  attachParams(), setInputPortsDel(SYSTEM_MD_GAMEPAD, SYSTEM_MD_GAMEPAD), {.id = SYSTEM_MD_GAMEPAD}},
+ 		{"Menacer",   attachParams(), setInputPortsDel(SYSTEM_MD_GAMEPAD, SYSTEM_MENACER),    {.id = SYSTEM_MENACER}},
+ 		{"Justifier", attachParams(), setInputPortsDel(SYSTEM_MD_GAMEPAD, SYSTEM_JUSTIFIER),  {.id = SYSTEM_JUSTIFIER}},
+ 	};
+ 
+ 	MultiChoiceMenuItem inputPorts
+ 	{
+-		"Input Ports", attachParams(),
++		"输入端口", attachParams(),
+ 		MenuId{system().mdInputPortDev[1]},
+ 		inputPortsItem,
+ 		{
+@@ -99,14 +103,14 @@
+ 
+ 	TextMenuItem videoSystemItem[3]
+ 	{
+-		{"Auto", attachParams(), [this](Input::Event e){ setVideoSystem(0, e); }},
++		{"自动", attachParams(), [this](Input::Event e){ setVideoSystem(0, e); }},
+ 		{"NTSC", attachParams(), [this](Input::Event e){ setVideoSystem(1, e); }},
+ 		{"PAL", attachParams(),  [this](Input::Event e){ setVideoSystem(2, e); }},
+ 	};
+ 
+ 	MultiChoiceMenuItem videoSystem
+ 	{
+-		"Video System", attachParams(),
++		"视频制式", attachParams(),
+ 		system().optionVideoSystem.value(),
+ 		videoSystemItem,
+ 		{
+@@ -131,15 +135,15 @@
+ 
+ 	TextMenuItem regionItem[4]
+ 	{
+-		{"Auto",   attachParams(), [this](Input::Event e){ setRegion(0, e); }},
+-		{"USA",    attachParams(), [this](Input::Event e){ setRegion(1, e); }},
+-		{"Europe", attachParams(), [this](Input::Event e){ setRegion(2, e); }},
+-		{"Japan",  attachParams(), [this](Input::Event e){ setRegion(3, e); }},
++		{"自动",   attachParams(), [this](Input::Event e){ setRegion(0, e); }},
++		{"美国",    attachParams(), [this](Input::Event e){ setRegion(1, e); }},
++		{"欧洲", attachParams(), [this](Input::Event e){ setRegion(2, e); }},
++		{"日本",  attachParams(), [this](Input::Event e){ setRegion(3, e); }},
+ 	};
+ 
+ 	MultiChoiceMenuItem region
+ 	{
+-		"Game Region", attachParams(),
++		"游戏区域", attachParams(),
+ 		std::min((int)config.region_detect, 4),
+ 		regionItem,
+ 		{
+@@ -151,9 +155,9 @@
+ 					{
+ 						switch(region)
+ 						{
+-							case REGION_USA: return "USA";
+-							case REGION_EUROPE: return "Europe";
+-							default: return "Japan";
++							case REGION_USA: return "美国";
++							case REGION_EUROPE: return "欧洲";
++							default: return "日本";
+ 						}
+ 					};
+ 					t.resetString(regionStr(region_code));
+@@ -177,7 +181,7 @@
+ 	ConsoleOptionView(ViewAttachParams attach):
+ 		TableView
+ 		{
+-			"Console Options",
++			"主机设置",
+ 			attach,
+ 			item
+ 		}
+@@ -196,9 +200,20 @@
+ class CustomSystemActionsView : public SystemActionsView
+ {
+ private:
++    TextMenuItem ramSearchItem
++    {
++        "数值搜索与修改", attachParams(),
++        [this](const Input::Event& e)
++        {
++            auto& md = appContext().applicationAs<MainApp>().system();
++            if(!md.ramSearchAvailable())
++            { app().postErrorMessage("请先打开 MD 卡带游戏；暂不支持 CD 和 SMS"); return; }
++            pushAndShow(makeView<RamSearchView>(), e);
++        }
++    };
+ 	TextMenuItem options
+ 	{
+-		"Console Options", attachParams(),
++		"主机设置", attachParams(),
+ 		[this](TextMenuItem &, View &, Input::Event e)
+ 		{
+ 			if(system().hasContent())
+@@ -211,6 +226,7 @@
+ public:
+ 	CustomSystemActionsView(ViewAttachParams attach): SystemActionsView{attach, true}
+ 	{
++		item.emplace_back(&ramSearchItem);
+ 		item.emplace_back(&options);
+ 		loadStandardItems();
+ 	}
+@@ -222,7 +238,7 @@
+ 
+ 	BoolMenuItem smsFM
+ 	{
+-		"MarkIII FM Sound Unit", attachParams(),
++		"MarkIII 调频音源", attachParams(),
+ 		(bool)system().optionSmsFM,
+ 		[this](BoolMenuItem &item, View &, Input::Event e)
+ 		{
+@@ -246,14 +262,14 @@
+ 
+ 	BoolMenuItem bigEndianSram
+ 	{
+-		"Use Big-Endian SRAM", attachParams(),
++		"使用大端顺序电池存档", attachParams(),
+ 		(bool)system().optionBigEndianSram,
+ 		[this](BoolMenuItem &item, Input::Event e)
+ 		{
+ 			app().pushAndShowModalView(makeView<YesNoAlertView>(
+-				"Warning, this changes the format of SRAM saves files. "
+-				"Turn on to make them compatible with other emulators like Gens. "
+-				"Any SRAM loaded with the incorrect setting will be corrupted.",
++				"注意：此项会改变电池存档的格式。"
++				"开启后可兼容 Gens 等模拟器。"
++				"使用错误设置读取电池存档会导致数据损坏。",
+ 				YesNoAlertView::Delegates{.onYes = [this]{ system().optionBigEndianSram = bigEndianSram.flipBoolValue(*this); }}), e);
+ 		}
+ 	};
+@@ -276,7 +292,7 @@
+ 		cheatsMenuName(appContext(), system().cheatsDir), attachParams(),
+ 		[this](const Input::Event &e)
+ 		{
+-			pushAndShow(makeViewWithName<UserPathSelectView>("Cheats", system().userPath(system().cheatsDir),
++			pushAndShow(makeViewWithName<UserPathSelectView>("金手指", system().userPath(system().cheatsDir),
+ 				[this](CStringView path)
+ 				{
+ 					logMsg("set cheats path:%s", path.data());
+@@ -289,9 +305,9 @@
+ 	#ifndef NO_SCD
+ 	static constexpr std::string_view biosHeadingStr[3]
+ 	{
+-		"USA CD BIOS",
+-		"Japan CD BIOS",
+-		"Europe CD BIOS"
++		"美版光盘主机固件",
++		"日版光盘主机固件",
++		"欧版光盘主机固件"
+ 	};
+ 
+ 	static int8_t regionCodeToIdx(uint8_t region)
+@@ -361,14 +377,14 @@
+ 
+ static auto codePromptString()
+ {
+-	return emuSystemIs16Bit() ? "Input xxxx-xxxx (GG) or xxxxxx:xxxx (AR) code"
+-		: "Input xxx-xxx-xxx (GG) or xxxxxx:xx (AR) code";
++	return emuSystemIs16Bit() ? "输入 xxxx-xxxx（GG）或 xxxxxx:xxxx（AR）代码"
++		: "输入 xxx-xxx-xxx（GG）或 xxxxxx:xx（AR）代码";
+ }
+ 
+ static auto editCodePromptString()
+ {
+-	return emuSystemIs16Bit() ? "Input xxxx-xxxx (GG) or xxxxxx:xxxx (AR) code, or blank to delete"
+-		: "Input xxx-xxx-xxx (GG) or xxxxxx:xx (AR) code, or blank to delete";
++	return emuSystemIs16Bit() ? "输入 xxxx-xxxx（GG）或 xxxxxx:xxxx（AR）代码，留空删除"
++		: "输入 xxx-xxx-xxx（GG）或 xxxxxx:xx（AR）代码，留空删除";
+ }
+ 
+ class EditCheatView : public BaseEditCheatView
+@@ -377,14 +393,14 @@
+ 	EditCheatView(ViewAttachParams attach, Cheat& cheat, BaseEditCheatsView& editCheatsView):
+ 		BaseEditCheatView
+ 		{
+-			"Edit Cheat",
++			"编辑金手指",
+ 			attach,
+ 			cheat,
+ 			editCheatsView
+ 		},
+ 		addCode
+ 		{
+-			"Add Another Code", attach,
++			"追加代码", attach,
+ 			[this](const Input::Event& e) { addNewCheatCode(codePromptString(), e); }
+ 		}
+ 	{
+@@ -396,7 +412,7 @@
+ 		codes.clear();
+ 		for(auto& c: cheatPtr->codes)
+ 		{
+-			codes.emplace_back("Code", c.text, attachParams(), [this, &c](const Input::Event& e)
++			codes.emplace_back("代码", c.text, attachParams(), [this, &c](const Input::Event& e)
+ 			{
+ 				pushAndShowNewCollectValueInputView<const char*, ScanValueMode::AllowBlank>(attachParams(), e, editCodePromptString(), c.text,
+ 					[this, &c](CollectTextInputView&, auto str) { return modifyCheatCode(c, {str}); });
+@@ -442,7 +458,7 @@
+ 		},
+ 		addCode
+ 		{
+-			"Add Game Genie / Action Replay Code", attach,
++			"添加金手指代码（GG／AR）", attach,
+ 			[this](const Input::Event& e) { addNewCheat(codePromptString(), e); }
+ 		} {}
+ 
+--- a/MD.emu/src/main/Main.cc
++++ b/MD.emu/src/main/Main.cc
+@@ -57,6 +57,11 @@
+ void MdSystem::runFrame(EmuSystemTaskContext taskCtx, EmuVideo *video, EmuAudio *audio)
+ {
+ 	RAMCheatUpdate();
++	#ifdef LSB_FIRST
++	ramSearch.applyLocks(work_ram, true);
++	#else
++	ramSearch.applyLocks(work_ram, false);
++	#endif
+ 	system_frame(taskCtx, video);
+ 
+ 	int16 audioBuff[snd.buffer_size * 2];
+@@ -67,6 +72,15 @@
+ 	}
+ }
+ 
++bool MdSystem::ramSearchAvailable() const
++{
++    if(!hasContent() || system_hw == SYSTEM_PBC) return false;
++    #ifndef NO_SCD
++    if(sCD.isActive) return false;
++    #endif
++    return true;
++}
++
+ void MdSystem::renderFramebuffer(EmuVideo& video)
+ {
+ 	video.startFrameWithAltFormat({}, framebufferRenderFormatPixmap());
+@@ -76,6 +90,7 @@
+ 
+ void MdSystem::reset(EmuApp &, ResetMode mode)
+ {
++	ramSearch.resetSession();
+ 	assume(hasContent());
+ 	#ifndef NO_SCD
+ 	if(sCD.isActive)
+@@ -102,6 +117,7 @@
+ 
+ void MdSystem::readState(EmuApp &app, std::span<uint8_t> buff)
+ {
++	ramSearch.resetSession();
+ 	state_load(buff.data());
+ }
+ 
+@@ -240,6 +256,7 @@
+ 
+ void MdSystem::closeSystem()
+ {
++	ramSearch.resetSession();
+ 	#ifndef NO_SCD
+ 	if(sCD.isActive)
+ 	{
+@@ -265,6 +282,7 @@
+ 
+ void MdSystem::loadContent(IO& io, EmuSystemCreateParams, OnLoadProgressDelegate)
+ {
++	ramSearch.resetSession();
+ 	#ifndef NO_SCD
+ 	using namespace Mednafen;
+ 	CDAccess *cd{};
+@@ -325,22 +343,22 @@
+ 		{
+ 			switch(region)
+ 			{
+-				case REGION_USA: return {cdBiosUSAPath, "USA"};
+-				case REGION_EUROPE: return {cdBiosEurPath, "Europe"};
+-				default: return {cdBiosJpnPath, "Japan"};
++				case REGION_USA: return {cdBiosUSAPath, "美国"};
++				case REGION_EUROPE: return {cdBiosEurPath, "欧洲"};
++				default: return {cdBiosJpnPath, "日本"};
+ 			}
+ 		}();
+ 		if(biosPath.empty())
+ 		{
+-			throw std::runtime_error(std::format("Set a {} BIOS in the Options", biosName));
++			throw std::runtime_error(std::format("请在设置中指定 {} 主机固件", biosName));
+ 		}
+ 		auto [biosSize, biosFilename] = FileUtils::readFromUriWithArchiveScan(appContext(), biosPath, {cart.rom, MAXROMSIZE}, hasMDExtension);
+ 		if(biosSize <= 0)
+-			throw std::runtime_error(std::format("Error loading BIOS: {}", biosPath));
++			throw std::runtime_error(std::format("固件加载失败：{}", biosPath));
+ 		init_rom(biosSize, "");
+ 		if(!sCD.isActive)
+ 		{
+-			throw std::runtime_error(std::format("Invalid BIOS: {}", biosPath));
++			throw std::runtime_error(std::format("无效的固件：{}", biosPath));
+ 		}
+ 	}
+ 	else
+@@ -380,7 +398,7 @@
+ 	{
+ 		if(Insert_CD(cd) != 0)
+ 		{
+-			throw std::runtime_error("Error loading CD");
++			throw std::runtime_error("光盘加载失败");
+ 		}
+ 		deleteCDAccess.cancel();
+ 	}
+--- /dev/null
++++ b/MD.emu/src/main/RamSearch.hh
+@@ -0,0 +1,129 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// MD.emu 中文数值搜索扩展。仅操作模拟器自身的 68000 工作内存。
++#pragma once
++#include <cstdint>
++#include <cstddef>
++#include <limits>
++#include <string_view>
++#include <vector>
++#include <algorithm>
++
++class MdRamSearch
++{
++public:
++    static constexpr std::size_t ramSize = 0x10000;
++    static constexpr std::size_t maxLocks = 256;
++    struct Lock { std::uint32_t offset, value; unsigned width; };
++    unsigned width = 2;
++    bool active = false;
++    std::vector<std::uint32_t> results;
++    std::vector<Lock> locks;
++    std::uint64_t generation = 0;
++
++    static bool validWidth(unsigned w) { return w == 1 || w == 2 || w == 4; }
++    static std::uint32_t maximum(unsigned w)
++    {
++        return w == 1 ? 255u : w == 2 ? 65535u : 0xFFFFFFFFu;
++    }
++    static bool validAddress(std::uint32_t off, unsigned w)
++    {
++        return validWidth(w) && off <= ramSize - w;
++    }
++    // Strict decimal / 0x hexadecimal parsing; reject signs, trailing text and overflow.
++    static bool parse(std::string_view s, unsigned w, std::uint32_t& value)
++    {
++        if(!validWidth(w)) return false;
++        auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
++        while(!s.empty() && space(s.front())) s.remove_prefix(1);
++        while(!s.empty() && space(s.back())) s.remove_suffix(1);
++        unsigned radix = 10;
++        if(s.size() >= 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X'))
++        { radix = 16; s.remove_prefix(2); }
++        if(s.empty()) return false;
++        std::uint32_t n = 0, limit = maximum(w);
++        for(char c : s)
++        {
++            unsigned d = c >= '0' && c <= '9' ? unsigned(c - '0') :
++                c >= 'a' && c <= 'f' ? unsigned(c - 'a' + 10) :
++                c >= 'A' && c <= 'F' ? unsigned(c - 'A' + 10) : 99;
++            if(d >= radix || d > limit || n > (limit - d) / radix) return false;
++            n = n * radix + d;
++        }
++        value = n;
++        return true;
++    }
++    static std::uint32_t read(const std::uint8_t* ram, std::uint32_t off,
++        unsigned w, bool swapped)
++    {
++        if(!ram || !validAddress(off, w)) return 0;
++        std::uint32_t n = 0;
++        for(unsigned i = 0; i < w; ++i)
++            n = (n << 8) | ram[(off + i) ^ (swapped ? 1u : 0u)];
++        return n;
++    }
++    static bool write(std::uint8_t* ram, std::uint32_t off, unsigned w,
++        std::uint32_t value, bool swapped)
++    {
++        if(!ram || !validAddress(off, w) || value > maximum(w)) return false;
++        for(unsigned i = 0; i < w; ++i)
++            ram[(off + i) ^ (swapped ? 1u : 0u)] =
++                std::uint8_t(value >> ((w - 1 - i) * 8));
++        return true;
++    }
++    bool first(const std::uint8_t* ram, unsigned w, std::uint32_t value, bool swapped)
++    {
++        if(!ram || !validWidth(w) || value > maximum(w)) return false;
++        results.clear(); width = w; active = true;
++        // Include unaligned addresses; do not miss packed game structures.
++        for(std::uint32_t off = 0; off <= ramSize - w; ++off)
++            if(read(ram, off, w, swapped) == value) results.push_back(off);
++        return true;
++    }
++    bool refine(const std::uint8_t* ram, std::uint32_t value, bool swapped)
++    {
++        if(!ram || !active || value > maximum(width)) return false;
++        results.erase(std::remove_if(results.begin(), results.end(), [&](auto off)
++            { return read(ram, off, width, swapped) != value; }), results.end());
++        return true;
++    }
++    static bool overlaps(std::uint32_t a, unsigned aw, std::uint32_t b, unsigned bw)
++    { return a < b + bw && b < a + aw; }
++    bool conflicts(std::uint32_t off, unsigned w) const
++    {
++        for(auto& l : locks)
++            if((l.offset != off || l.width != w) && overlaps(off, w, l.offset, l.width)) return true;
++        return false;
++    }
++    bool set(std::uint8_t* ram, std::uint32_t off, unsigned w, std::uint32_t value, bool swapped)
++    {
++        if(conflicts(off, w) || !write(ram, off, w, value, swapped)) return false;
++        for(auto& l : locks) if(l.offset == off && l.width == w) l.value = value;
++        return true;
++    }
++    bool lock(std::uint8_t* ram, std::uint32_t off, unsigned w, std::uint32_t value, bool swapped)
++    {
++        if(!ram || !validAddress(off, w) || value > maximum(w) || conflicts(off, w)) return false;
++        for(auto& l : locks) if(l.offset == off && l.width == w)
++        { l.value = value; return write(ram, off, w, value, swapped); }
++        if(locks.size() >= maxLocks) return false;
++        locks.push_back({off, value, w});
++        return write(ram, off, w, value, swapped);
++    }
++    bool isLocked(std::uint32_t off, unsigned w) const
++    {
++        return std::any_of(locks.begin(), locks.end(), [&](auto& l)
++            { return l.offset == off && l.width == w; });
++    }
++    void unlock(std::uint32_t off, unsigned w)
++    {
++        locks.erase(std::remove_if(locks.begin(), locks.end(), [&](auto& l)
++            { return l.offset == off && l.width == w; }), locks.end());
++    }
++    void applyLocks(std::uint8_t* ram, bool swapped) const
++    {
++        for(auto& l : locks) write(ram, l.offset, l.width, l.value, swapped);
++    }
++    void clearResults() { results.clear(); active = false; }
++    // Clear on loading/closing/resetting a game or loading a state, including rewind.
++    void resetSession() { clearResults(); locks.clear(); ++generation; }
++};
+--- /dev/null
++++ b/MD.emu/src/main/RamSearchViews.inc
+@@ -0,0 +1,201 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Included within namespace EmuEx, after MainAppHelper is defined.
++#ifdef LSB_FIRST
++static constexpr bool mdRamSwapped = true;
++#else
++static constexpr bool mdRamSwapped = false;
++#endif
++
++class RamResultView : public TableView, public MainAppHelper
++{
++    std::uint32_t offset;
++    unsigned width;
++    std::uint64_t generation;
++    TextMenuItem valueInfo{"", attachParams()};
++    TextMenuItem change{"修改数值", attachParams(), [this](const Input::Event& e){ prompt(false, e); }};
++    TextMenuItem freeze{"设置并锁定数值", attachParams(), [this](const Input::Event& e){ prompt(true, e); }};
++    TextMenuItem unfreeze{"解除此地址锁定", attachParams(), [this]
++    {
++        if(!checkSession()) return;
++        system().ramSearch.unlock(offset, width); refresh();
++    }};
++    std::array<MenuItem*, 4> items{&valueInfo, &change, &freeze, &unfreeze};
++
++    bool checkSession()
++    {
++        if(!system().ramSearchAvailable() || system().ramSearch.generation != generation)
++        {
++            app().postErrorMessage("游戏或存档已改变，请重新搜索");
++            return false;
++        }
++        return true;
++    }
++    void refresh()
++    {
++        bool valid = system().ramSearchAvailable() && system().ramSearch.generation == generation;
++        change.setActive(valid); freeze.setActive(valid);
++        unfreeze.setActive(valid && system().ramSearch.isLocked(offset, width));
++        valueInfo.setName(valid ? std::format("当前值：{}  /  0x{:X}",
++            MdRamSearch::read(work_ram, offset, width, mdRamSwapped),
++            MdRamSearch::read(work_ram, offset, width, mdRamSwapped)) : "搜索已失效，请返回重新搜索");
++        place(); postDraw();
++    }
++    void prompt(bool lockValue, const Input::Event& e)
++    {
++        if(!checkSession()) return;
++        pushAndShowNewCollectValueInputView<const char*>(attachParams(), e,
++            std::format("输入新值（0～{}，支持 0x 十六进制）", MdRamSearch::maximum(width)),
++            std::to_string(MdRamSearch::read(work_ram, offset, width, mdRamSwapped)),
++            [this, lockValue](CollectTextInputView&, const char* text)
++            {
++                if(!checkSession()) return false;
++                std::uint32_t value;
++                if(!MdRamSearch::parse(text, width, value))
++                { app().postErrorMessage("数值格式错误或超出所选类型范围"); return false; }
++                auto& search = system().ramSearch;
++                bool ok = lockValue ? search.lock(work_ram, offset, width, value, mdRamSwapped) :
++                    search.set(work_ram, offset, width, value, mdRamSwapped);
++                if(!ok)
++                { app().postErrorMessage("地址与其他锁定项重叠，或已达到 256 项锁定上限"); return false; }
++                refresh();
++                app().postMessage(lockValue ? "已锁定；可在锁定列表中解除" : "已修改数值");
++                return true;
++            });
++    }
++public:
++    RamResultView(ViewAttachParams attach, std::uint32_t off, unsigned w):
++        TableView{std::format("地址 {:06X} · {} 位", 0xFF0000u + off, w * 8), attach, items},
++        offset{off}, width{w}, generation{system().ramSearch.generation}
++    { valueInfo.setSelectable(false); }
++    void onShow() override { refresh(); TableView::onShow(); }
++};
++
++class RamResultsView : public TableView, public MainAppHelper
++{
++    static constexpr std::size_t pageSize = 64;
++    bool showLocks;
++    std::size_t page = 0;
++    std::vector<TextMenuItem> rows;
++    void rebuild()
++    {
++        clearSelection();
++        rows.clear();
++        auto& search = system().ramSearch;
++        std::size_t count = showLocks ? search.locks.size() : search.results.size();
++        if(!system().ramSearchAvailable()) count = 0;
++        auto pages = std::max(std::size_t{1}, (count + pageSize - 1) / pageSize);
++        page = std::min(page, pages - 1);
++        rows.reserve(pageSize + 4);
++        rows.emplace_back(std::format("共 {} 项 · 第 {}/{} 页", count, page + 1, pages), attachParams());
++        rows.back().setSelectable(false);
++        if(!count)
++        {
++            rows.emplace_back(showLocks ? "暂无锁定项" : "没有结果，请返回首次搜索或更换类型", attachParams());
++            rows.back().setSelectable(false);
++        }
++        if(page)
++            rows.emplace_back("上一页", attachParams(), [this]{ --page; rebuild(); resetScroll(); place(); postDraw(); });
++        for(std::size_t i = page * pageSize; i < std::min(count, (page + 1) * pageSize); ++i)
++        {
++            auto off = showLocks ? search.locks[i].offset : search.results[i];
++            auto w = showLocks ? search.locks[i].width : search.width;
++            auto value = MdRamSearch::read(work_ram, off, w, mdRamSwapped);
++            rows.emplace_back(std::format("{:06X}：{}{}", 0xFF0000u + off, value,
++                search.isLocked(off, w) ? "  [锁定]" : ""), attachParams(),
++                [this, i](const Input::Event& e)
++                {
++                    auto& s = system().ramSearch;
++                    if(showLocks)
++                    {
++                        if(i >= s.locks.size()) return;
++                        pushAndShow(makeView<RamResultView>(s.locks[i].offset, s.locks[i].width), e);
++                    }
++                    else
++                    {
++                        if(i >= s.results.size()) return;
++                        pushAndShow(makeView<RamResultView>(s.results[i], s.width), e);
++                    }
++                });
++        }
++        if(page + 1 < pages)
++            rows.emplace_back("下一页", attachParams(), [this]{ ++page; rebuild(); resetScroll(); place(); postDraw(); });
++    }
++public:
++    RamResultsView(ViewAttachParams attach, bool locks):
++        TableView{locks ? "锁定列表" : "搜索结果", attach, rows}, showLocks{locks} { rebuild(); }
++    void onShow() override { rebuild(); place(); TableView::onShow(); }
++};
++
++class RamSearchView : public TableView, public MainAppHelper
++{
++    std::uint64_t pendingGeneration = 0;
++    bool pendingFirst = true;
++    TextMenuItem type{"", attachParams(), [this]
++    {
++        auto& s = system().ramSearch;
++        s.width = s.width == 1 ? 2 : s.width == 2 ? 4 : 1;
++        s.clearResults(); refresh();
++    }};
++    TextMenuItem firstSearch{"首次搜索（重新扫描）", attachParams(),
++        [this](const Input::Event& e){ prompt(true, e); }};
++    TextMenuItem nextSearch{"再次筛选当前数值", attachParams(),
++        [this](const Input::Event& e){ prompt(false, e); }};
++    TextMenuItem results{"", attachParams(),
++        [this](const Input::Event& e){ pushAndShow(makeView<RamResultsView>(false), e); }};
++    TextMenuItem locks{"", attachParams(),
++        [this](const Input::Event& e){ pushAndShow(makeView<RamResultsView>(true), e); }};
++    TextMenuItem clearLocks{"解除全部锁定", attachParams(), [this]
++    { system().ramSearch.locks.clear(); refresh(); }};
++    TextMenuItem clearSearch{"清空搜索结果", attachParams(), [this]
++    { system().ramSearch.clearResults(); refresh(); }};
++    TextMenuItem resume{"返回游戏，让数值变化", attachParams(), [this]{ app().showEmulation(); }};
++    TextMenuItem help{"使用方法与范围", attachParams(), [this]
++    {
++        app().postMessage(12, false,
++            "先搜当前数值，再返回游戏让数值变化，随后再次筛选。\n"
++            "点击结果可以修改或锁定。支持 MD 卡带主内存，不含 CD、SMS、加密或小数。\n"
++            "重新载入存档、倒带、重启或关闭游戏会清除搜索与锁定。\n"
++            "原有金手指可能覆盖相同地址，请避免同时启用冲突项。");
++    }};
++    std::array<MenuItem*, 9> items{&type, &firstSearch, &nextSearch, &results,
++        &locks, &clearLocks, &clearSearch, &resume, &help};
++    void refresh()
++    {
++        auto& s = system().ramSearch;
++        type.setName(std::format("数值类型：{} 位整数（点击切换）", s.width * 8));
++        results.setName(std::format("查看搜索结果（{} 项）", s.results.size()));
++        locks.setName(std::format("查看锁定列表（{} 项）", s.locks.size()));
++        bool valid = system().ramSearchAvailable();
++        firstSearch.setActive(valid); nextSearch.setActive(valid && s.active);
++        results.setActive(valid && s.active); resume.setActive(system().hasContent());
++        clearLocks.setActive(!s.locks.empty());
++        place(); postDraw();
++    }
++    void prompt(bool first, const Input::Event& e)
++    {
++        if(!system().ramSearchAvailable())
++        { app().postErrorMessage("当前仅支持 MD 卡带游戏的主内存搜索"); return; }
++        pendingGeneration = system().ramSearch.generation;
++        pendingFirst = first;
++        pushAndShowNewCollectValueInputView<const char*>(attachParams(), e,
++            std::format("输入当前数值（0～{}，支持 0x 十六进制）",
++                MdRamSearch::maximum(system().ramSearch.width)), "",
++            [this](CollectTextInputView&, const char* text)
++            {
++                auto& s = system().ramSearch;
++                if(!system().ramSearchAvailable() || s.generation != pendingGeneration)
++                { app().postErrorMessage("游戏或存档已改变，请重新搜索"); return false; }
++                std::uint32_t value;
++                if(!MdRamSearch::parse(text, s.width, value))
++                { app().postErrorMessage("请输入有效整数，且不要超出所选类型范围"); return false; }
++                bool ok = pendingFirst ? s.first(work_ram, s.width, value, mdRamSwapped) : s.refine(work_ram, value, mdRamSwapped);
++                if(!ok) { app().postErrorMessage("请先执行首次搜索"); return false; }
++                refresh();
++                app().postMessage(std::format("找到 {} 项；继续筛选或查看结果", s.results.size()));
++                return true;
++            });
++    }
++public:
++    RamSearchView(ViewAttachParams attach): TableView{"数值搜索", attach, items} {}
++    void onShow() override { refresh(); TableView::onShow(); }
++};
+--- a/MD.emu/src/main/system.ccm
++++ b/MD.emu/src/main/system.ccm
+@@ -15,6 +15,7 @@
+ 
+ module;
+ #include "genplus-config.h"
++#include "RamSearch.hh"
+ #include "system.h"
+ #include "state.h"
+ 
+@@ -103,6 +104,8 @@
+ export class MdSystem final: public EmuSystem
+ {
+ public:
++	MdRamSearch ramSearch;
++	bool ramSearchAvailable() const;
+ 	std::string cheatsDir;
+ 	int playerIdxMap[4]{};
+ 	int gunDevIdx{};

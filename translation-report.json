@@ -1,0 +1,202 @@
+{
+  "entries": 538,
+  "replacements": 697,
+  "files": [
+    {
+      "file": "EmuFramework/src/gui/SystemActionsView.cc",
+      "replacements": 21
+    },
+    {
+      "file": "MD.emu/src/main/EmuMenuViews.cc",
+      "replacements": 35
+    },
+    {
+      "file": "MD.emu/src/main/Main.cc",
+      "replacements": 7
+    },
+    {
+      "file": "MD.emu/src/main/Cheats.cc",
+      "replacements": 4
+    },
+    {
+      "file": "EmuFramework/src/gui/CPUAffinityView.cc",
+      "replacements": 7
+    },
+    {
+      "file": "EmuFramework/src/gui/AudioOptionView.cc",
+      "replacements": 13
+    },
+    {
+      "file": "EmuFramework/src/gui/EmuView.cc",
+      "replacements": 14
+    },
+    {
+      "file": "EmuFramework/src/gui/ButtonConfigView.cc",
+      "replacements": 9
+    },
+    {
+      "file": "EmuFramework/src/gui/AutosaveSlotView.cc",
+      "replacements": 19
+    },
+    {
+      "file": "EmuFramework/src/gui/FilePathOptionView.cc",
+      "replacements": 17
+    },
+    {
+      "file": "EmuFramework/src/gui/FilePicker.cc",
+      "replacements": 1
+    },
+    {
+      "file": "EmuFramework/src/gui/EmuViewController.cc",
+      "replacements": 3
+    },
+    {
+      "file": "EmuFramework/src/gui/FrameTimingView.cc",
+      "replacements": 34
+    },
+    {
+      "file": "EmuFramework/src/gui/GUIOptionView.cc",
+      "replacements": 46
+    },
+    {
+      "file": "EmuFramework/src/gui/BundledGamesView.cc",
+      "replacements": 1
+    },
+    {
+      "file": "EmuFramework/src/gui/InputManagerView.cc",
+      "replacements": 55
+    },
+    {
+      "file": "EmuFramework/src/gui/InputOverridesView.cc",
+      "replacements": 11
+    },
+    {
+      "file": "EmuFramework/src/gui/LoadProgressView.cc",
+      "replacements": 2
+    },
+    {
+      "file": "EmuFramework/src/gui/RecentContentView.cc",
+      "replacements": 3
+    },
+    {
+      "file": "EmuFramework/src/gui/MainMenuView.cc",
+      "replacements": 40
+    },
+    {
+      "file": "EmuFramework/src/gui/PlaceVControlsView.cc",
+      "replacements": 3
+    },
+    {
+      "file": "EmuFramework/src/gui/PlaceVideoView.cc",
+      "replacements": 2
+    },
+    {
+      "file": "EmuFramework/src/gui/ProfileSelectView.hh",
+      "replacements": 2
+    },
+    {
+      "file": "EmuFramework/src/gui/StateSlotView.cc",
+      "replacements": 6
+    },
+    {
+      "file": "EmuFramework/src/gui/SystemOptionView.cc",
+      "replacements": 37
+    },
+    {
+      "file": "EmuFramework/src/gui/TouchConfigView.cc",
+      "replacements": 81
+    },
+    {
+      "file": "EmuFramework/src/gui/ResetAlertView.hh",
+      "replacements": 5
+    },
+    {
+      "file": "MD.emu/src/main/AppMeta.cc",
+      "replacements": 16
+    },
+    {
+      "file": "EmuFramework/src/gui/VideoOptionView.cc",
+      "replacements": 72
+    },
+    {
+      "file": "imagine/src/gui/FSPicker.cc",
+      "replacements": 11
+    },
+    {
+      "file": "EmuFramework/include/emuframework/Cheats.hh",
+      "replacements": 9
+    },
+    {
+      "file": "EmuFramework/include/emuframework/AppKeyCode.hh",
+      "replacements": 2
+    },
+    {
+      "file": "EmuFramework/include/emuframework/InputManager.hh",
+      "replacements": 1
+    },
+    {
+      "file": "EmuFramework/include/emuframework/DataPathSelectView.hh",
+      "replacements": 5
+    },
+    {
+      "file": "EmuFramework/include/emuframework/UserPathSelectView.hh",
+      "replacements": 8
+    },
+    {
+      "file": "EmuFramework/include/emuframework/VController.hh",
+      "replacements": 1
+    },
+    {
+      "file": "EmuFramework/include/emuframework/keyRemappingUtils.hh",
+      "replacements": 11
+    },
+    {
+      "file": "EmuFramework/include/emuframework/viewUtils.hh",
+      "replacements": 3
+    },
+    {
+      "file": "EmuFramework/src/AppMeta.cc",
+      "replacements": 1
+    },
+    {
+      "file": "EmuFramework/src/EmuSystem.cc",
+      "replacements": 7
+    },
+    {
+      "file": "EmuFramework/src/EmuApp.cc",
+      "replacements": 23
+    },
+    {
+      "file": "EmuFramework/src/EmuInput.cc",
+      "replacements": 26
+    },
+    {
+      "file": "EmuFramework/src/AutosaveManager.cc",
+      "replacements": 5
+    },
+    {
+      "file": "EmuFramework/src/InputDeviceConfig.cc",
+      "replacements": 3
+    },
+    {
+      "file": "EmuFramework/src/InputDeviceConfig.hh",
+      "replacements": 1
+    },
+    {
+      "file": "EmuFramework/src/VideoImageEffect.cc",
+      "replacements": 7
+    },
+    {
+      "file": "imagine/include/imagine/gui/AlertView.hh",
+      "replacements": 2
+    },
+    {
+      "file": "imagine/include/imagine/gui/MenuItem.hh",
+      "replacements": 4
+    },
+    {
+      "file": "EmuFramework/src/vcontrols/VControllerButtonGroup.cc",
+      "replacements": 1
+    }
+  ]
+}

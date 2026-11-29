@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Requires Linux, JDK 21, CMake >= 4.1, SDK 36 and NDK r30-beta1.
+set -euo pipefail
+package_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
+source_dir="$package_dir/build/upstream"
+upstream_commit="1c12fac5ce49badaadff2e2f210dcc30b89f4943"
+mkdir -p "$package_dir/build"
+if [ ! -d "$source_dir/.git" ]; then
+  mkdir -p "$source_dir"
+  git -C "$source_dir" init
+  git -C "$source_dir" remote add origin https://github.com/Rakashazi/emu-ex-plus-alpha.git
+  git -C "$source_dir" fetch --depth=1 origin "$upstream_commit"
+  git -C "$source_dir" checkout --detach FETCH_HEAD
+fi
+python3 "$package_dir/apply.py" "$source_dir"
+bash "$package_dir/tests/run.sh"
+export IMAGINE_PATH="$source_dir/imagine"
+export EMUFRAMEWORK_PATH="$source_dir/EmuFramework"
+export IMAGINE_SDK_PATH="$package_dir/build/imagine-sdk"
+: "$ANDROID_NDK_PATH"
+: "$ANDROID_HOME"
+mkdir -p "$IMAGINE_SDK_PATH"
+(
+  cd "$IMAGINE_PATH/bundle/all"
+  bash makeAll-android.sh install
+)
+bash "$IMAGINE_PATH/android.sh" config
+bash "$IMAGINE_PATH/android.sh" installLinks --config Release
+bash "$EMUFRAMEWORK_PATH/android.sh" config
+bash "$EMUFRAMEWORK_PATH/android.sh" installLinks --config Release
+make -C "$source_dir/MD.emu" -f android.mk android-apk CONFIG=Release android_arch="arm64 armv7" V=1 -j"$(nproc)"
+mkdir -p "$package_dir/dist"
+cp "$source_dir/MD.emu/build/android/build/outputs/apk/release/MdEmu-release.apk" "$package_dir/dist/MDemu-CN-Search.apk"
+# Include full corresponding modified source alongside any distributed binary.
+tar --exclude=.git --exclude=build --exclude=.gradle -C "$source_dir" -czf "$package_dir/dist/MDemu-CN-corresponding-source.tar.gz" .
+sha256sum "$package_dir/dist/MDemu-CN-Search.apk" > "$package_dir/dist/SHA256SUMS.txt"
