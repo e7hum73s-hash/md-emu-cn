@@ -35,6 +35,18 @@ jobs:
           wget --tries=3 -O build/toolchain/ndk.zip https://dl.google.com/android/repository/android-ndk-r30-beta1-linux.zip
           unzip -q build/toolchain/ndk.zip -d build/toolchain
           echo "ANDROID_NDK_PATH=$PWD/build/toolchain/android-ndk-r30-beta1" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v4
+        id: bundle-cache
+        with:
+          path: build/imagine-sdk
+          key: md-bundles-1c12fac5-r30-beta1-arm-v1
+      - name: Build native dependencies
+        run: bash build-linux.sh --dependencies-only
+      - uses: actions/cache/save@v4
+        if: steps.bundle-cache.outputs.cache-hit != 'true'
+        with:
+          path: build/imagine-sdk
+          key: md-bundles-1c12fac5-r30-beta1-arm-v1
       - name: Build APK and corresponding source
         run: bash build-linux.sh
       - uses: actions/upload-artifact@v4

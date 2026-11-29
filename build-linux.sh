@@ -20,14 +20,24 @@ export IMAGINE_SDK_PATH="$package_dir/build/imagine-sdk"
 : "$ANDROID_NDK_PATH"
 : "$ANDROID_HOME"
 mkdir -p "$IMAGINE_SDK_PATH"
-(
-  cd "$IMAGINE_PATH/bundle/all"
-  bash makeAll-android.sh install
-)
-bash "$IMAGINE_PATH/android.sh" config
-bash "$IMAGINE_PATH/android.sh" installLinks --config Release
-bash "$EMUFRAMEWORK_PATH/android.sh" config
-bash "$EMUFRAMEWORK_PATH/android.sh" installLinks --config Release
+if [ ! -f "$IMAGINE_SDK_PATH/.bundles-ready" ]; then
+  (
+    cd "$IMAGINE_PATH/bundle/all"
+    bash makeAll-android-arm64.sh install
+    bash makeAll-android-armv7.sh install
+  )
+  touch "$IMAGINE_SDK_PATH/.bundles-ready"
+fi
+if [ "${1:-}" = "--dependencies-only" ]; then exit 0; fi
+# Upstream execute_process pipelines mkdir and the writer concurrently.
+# Ensure these directories already exist before CMake configures either ABI.
+for abi in arm64 armv7; do
+  mkdir -p "$IMAGINE_PATH/build/android-$abi/gen" "$EMUFRAMEWORK_PATH/build/android-$abi/gen" "$source_dir/MD.emu/build/android-$abi/gen"
+done
+bash "$IMAGINE_PATH/android.sh" config --presets "arm64 armv7"
+bash "$IMAGINE_PATH/android.sh" installLinks --presets "arm64 armv7" --config Release
+bash "$EMUFRAMEWORK_PATH/android.sh" config --presets "arm64 armv7"
+bash "$EMUFRAMEWORK_PATH/android.sh" installLinks --presets "arm64 armv7" --config Release
 make -C "$source_dir/MD.emu" -f android.mk android-apk CONFIG=Release android_arch="arm64 armv7" V=1 -j"$(nproc)"
 mkdir -p "$package_dir/dist"
 cp "$source_dir/MD.emu/build/android/build/outputs/apk/release/MdEmu-release.apk" "$package_dir/dist/MDemu-CN-Search.apk"
