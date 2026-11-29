@@ -1,10 +1,12 @@
-MD 数值搜索中文版 — 源码工程（尚未生成 APK）
+MD 数值搜索中文版 — 已生成 APK
 
 状态
-本包是基于 MD.emu 的源码扩展工程，不是手机安装包。
-新增搜索核心已经在 Windows 上使用 Zig 0.13.0 / Clang 编译，并通过原生 C++ 测试。
-整个安卓应用尚未编译，尚未验证中文显示、触摸操作或 vivo 兼容性。
-当前电脑没有可用的 Linux 构建环境和 Android SDK/NDK，不能把本包当作可直接安装的软件。
+GitHub Actions 完整 Android 编译、链接和打包成功，产物约 2.85 MiB，包含 ARM64 与 ARMv7。
+源码补丁测试、C++ 搜索核心测试、APK 与下载文件校验均通过。
+已确认独立包名、中文应用名资源、搜索界面文字和 ARM64 16 KB 内存页对齐。
+尚未验证手机实际安装、中文显示、触摸操作、折叠屏或 vivo 游戏运行效果。
+下载：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46222690111/artifacts/15294554825
+构建记录：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46222690111
 
 已实现的源码功能
 1. 游戏操作菜单新增“数值搜索与修改”。
@@ -25,7 +27,7 @@ SMS、Sega CD、浮点数、加密数值、BCD 编码及额外芯片内存不在
 独立包名 org.mdemu.cnsearch，应用名“MD数值搜索中文版”，便于与原版并存。
 原版存档不会自动导入，后续测试前请从原版导出备份。
 
-编译成功后的预期操作
+试用操作
 打开自己的 MD 游戏 → 游戏操作 → 数值搜索与修改。
 先选数值类型，例如金币 1000 选 16 位 → 首次搜索 1000。
 返回游戏，花费后剩 950 → 再次筛选 950。
@@ -45,7 +47,7 @@ build-linux.sh         Linux 上的完整 APK 构建脚本
 VALIDATION.txt         已执行检查与未执行检查
 COPYING.GPL            GPL 许可
 
-GitHub Actions 构建（尚未运行验证）
+GitHub Actions 构建（已成功运行）
 1. 创建自己的仓库，将本工程目录内的文件上传到仓库根目录。
    必须包含隐藏目录 .github；不要只上传压缩包。
 2. main/master 分支首次推送会触发构建，也可在 Actions 中手动运行
@@ -53,10 +55,9 @@ GitHub Actions 构建（尚未运行验证）
 3. 构建成功后下载 MDemu-CN-Search 产物，其中包含 APK、完整对应源码及校验值。
 4. APK 使用开发测试签名；每次运行生成的签名可能不同。若不能覆盖安装，
    请先导出存档；不要为了安装新包而直接删除唯一存档。
-5. 首次完整构建仍可能发现上游工具链或界面集成问题，必须根据日志修复，
-   不能将准备好工作流等同于已构建成功。
+5. 本次已修复旧 SDK 工具包和生成目录竞态问题；ARM 依赖采用缓存加快后续构建。
 
-本地 Linux 构建（尚未运行验证）
+本地 Linux 构建（同一脚本已在 GitHub Linux 环境运行成功）
 参照上游文档安装 JDK 21、CMake >= 4.1、Android SDK 36、
 NDK r30-beta1 和工作流列出的编译依赖。设置 ANDROID_HOME 与 ANDROID_NDK_PATH。
 在工程根目录执行：bash build-linux.sh

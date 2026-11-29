@@ -2,7 +2,7 @@
   "upstream_repository": "https://github.com/Rakashazi/emu-ex-plus-alpha",
   "upstream_commit": "1c12fac5ce49badaadff2e2f210dcc30b89f4943",
   "package_id": "org.mdemu.cnsearch",
-  "status": "Source implemented; native C++ core tests passed; full Android build and device tests pending",
+  "status": "Full Android ARM64/ARMv7 build passed; APK integrity and Chinese resources checked; device tests pending",
   "files": [
     {
       "path": "EmuFramework/include/emuframework/AppKeyCode.hh",

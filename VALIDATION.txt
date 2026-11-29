@@ -1,4 +1,4 @@
-验证日期：2026-11-28
+验证日期：2026-11-29
 
 通过：
 - 搜索核心由 Zig 0.13.0 的 Clang 以 C++20 编译。
@@ -13,9 +13,14 @@
 - 53 个源码文件 SHA-256 校验通过，压缩包完整性检查通过。
 - changes.patch 通过 git apply --check。
 
-尚未通过/尚未执行：
-- 完整 Android 应用编译、链接、签名。
-- GitHub Actions 工作流实际运行。
+新增通过：
+- GitHub Actions 完整 ARM64/ARMv7 编译、链接、Gradle 打包与产物上传。
+- APK 和下载产物 SHA-256 一致，ZIP 完整性通过，含 JAR 签名文件。
+- 包名 org.mdemu.cnsearch；中文名称资源和数值搜索菜单文字存在。
+- ARM64 ELF LOAD 段对齐为 16384，ARMv7 为 4096。
+- 尚未另行执行独立的密码学签名验证。
+
+尚未执行：
 - 应用界面截图检查、中文排版、输入法及触摸流程。
 - vivo 真机安装、游戏运行、存档导入与锁定效果。
 
@@ -23,3 +28,7 @@
 沙箱命令运行器及 PowerShell 报 Windows CET 不兼容；cmd.exe 在沙箱外可运行。
 本机未发现 Java、CMake、Android SDK/NDK；WSL 仅显示安装帮助，没有可用发行版。
 测试工具链仅安装在当前聊天的 work/test-toolchain 中。
+
+成功构建：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46222690111
+源码提交：b3007b36f4b8cf630c8ec1870da73c2595e5d6ca
+APK SHA-256：624954238fb26456afb833c89cddcd1510a3d322ae9d0934a105d522b1c304fa
