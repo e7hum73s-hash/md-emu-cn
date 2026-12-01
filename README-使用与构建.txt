@@ -1,3 +1,6 @@
+六键更新：默认开启六键；右侧每排三个；开始键底部居中。
+本版独立安装，与旧版并存，存档需手动导入。
+
 MD 数值搜索中文版 — 已生成 APK
 
 状态
@@ -5,8 +8,8 @@ GitHub Actions 完整 Android 编译、链接和打包成功，产物约 2.85 Mi
 源码补丁测试、C++ 搜索核心测试、APK 与下载文件校验均通过。
 已确认独立包名、中文应用名资源、搜索界面文字和 ARM64 16 KB 内存页对齐。
 尚未验证手机实际安装、中文显示、触摸操作、折叠屏或 vivo 游戏运行效果。
-下载：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46222690111/artifacts/15294554825
-构建记录：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46222690111
+下载：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46647396496/artifacts/15489167787
+构建记录：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46647396496
 
 已实现的源码功能
 1. 游戏操作菜单新增“数值搜索与修改”。
@@ -24,7 +27,7 @@ SMS、Sega CD、浮点数、加密数值、BCD 编码及额外芯片内存不在
 数值搜索与锁定只保存在当前会话，退出后不自动保存；原有金手指功能保留。
 已启用的原有金手指可能覆盖同一地址，请避免冲突。
 全中文目标为应用自有界面；游戏内容、文件名、设备名称、系统文件选择器及技术标准名称不会被翻译。
-独立包名 org.mdemu.cnsearch，应用名“MD数值搜索中文版”，便于与原版并存。
+独立包名 org.mdemu.cnsearch.sixbutton，应用名“MD六键数值搜索中文版”，便于与原版并存。
 原版存档不会自动导入，后续测试前请从原版导出备份。
 
 试用操作

@@ -2,7 +2,7 @@
   "upstream_repository": "https://github.com/Rakashazi/emu-ex-plus-alpha",
   "upstream_commit": "1c12fac5ce49badaadff2e2f210dcc30b89f4943",
   "package_id": "org.mdemu.cnsearch.sixbutton",
-  "status": "Six-button default and centered Start implemented; Android rebuild pending",
+  "status": "Six-button Android ARM64/ARMv7 build passed; APK integrity and resources checked; device layout tests pending",
   "files": [
     {
       "path": "EmuFramework/include/emuframework/AppKeyCode.hh",

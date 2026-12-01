@@ -32,3 +32,10 @@
 成功构建：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46222690111
 源码提交：b3007b36f4b8cf630c8ec1870da73c2595e5d6ca
 APK SHA-256：624954238fb26456afb833c89cddcd1510a3d322ae9d0934a105d522b1c304fa
+
+2026-12-01 六键布局版：完整 Android 构建成功，APK 文件与资源校验通过，ARM64 对齐 16384。
+包名 org.mdemu.cnsearch.sixbutton；六键默认开启，开始键 CB2DO，动作键每排 3 个。
+源码提交 0c38c8531d0b31249ce2e475d40db9fd8dd2b665
+构建 https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46647396496
+APK SHA-256 72cc5b25246904b8541ec3ca5c8e28a1c88885d764edde54ae59da98d7df093e
+真机界面与触摸验证仍待执行。
