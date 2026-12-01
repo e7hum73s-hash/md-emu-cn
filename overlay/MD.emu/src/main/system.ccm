@@ -117,7 +117,10 @@ public:
 	{
 		.defaultValue = true
 	}> optionSmsFM;
-	Property<bool, CFGKEY_6_BTN_PAD> option6BtnPad;
+	Property<bool, CFGKEY_6_BTN_PAD,
+	{
+		.defaultValue = true
+	}> option6BtnPad;
 	Property<bool, CFGKEY_MULTITAP> optionMultiTap;
 	Property<int8_t, CFGKEY_INPUT_PORT_1,
 	{

@@ -222,9 +222,9 @@ SystemInputDeviceDesc AppMeta::inputDeviceDesc(int idx)
 	static constexpr std::array gamepadComponents
 	{
 		InputComponentDesc{"方向键", dpadKeyInfo, InputComponent::dPad, LB2DO},
-		InputComponentDesc{"面板按钮", faceKeyInfo, InputComponent::button, RB2DO},
+		InputComponentDesc{"面板按钮", faceKeyInfo, InputComponent::button, RB2DO, {.rowSize = 3}},
 		InputComponentDesc{"模式", {&centerKeyInfo[0], 1}, InputComponent::button, LB2DO},
-		InputComponentDesc{"开始", {&centerKeyInfo[1], 1}, InputComponent::button, RB2DO},
+		InputComponentDesc{"开始", {&centerKeyInfo[1], 1}, InputComponent::button, CB2DO},
 		InputComponentDesc{"模式／开始", centerKeyInfo, InputComponent::button, CB2DO, {.altConfig = true}},
 	};
 	static constexpr SystemInputDeviceDesc gamepadDesc{"手柄", gamepadComponents};
