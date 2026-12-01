@@ -39,3 +39,11 @@ APK SHA-256：624954238fb26456afb833c89cddcd1510a3d322ae9d0934a105d522b1c304fa
 构建 https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46647396496
 APK SHA-256 72cc5b25246904b8541ec3ca5c8e28a1c88885d764edde54ae59da98d7df093e
 真机界面与触摸验证仍待执行。
+
+2026-12-01 连发修正版：
+完整 ARM64/ARMv7 构建及连发映射编译时断言通过；APK 哈希、中文资源和 ARM64 16 KB 对齐检查通过。
+包名 org.mdemu.cnsearch.turbo；上排普通 ABC，下排 XYZ 为连发 ABC；START 上移。
+源码提交 50cad6bc922b485e6da73f0b16aecb1e258d6393
+构建 https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46659543311
+APK SHA-256 9be6148369033e3712204c99f131537522448f1194647bacfd1f3d63466e879b
+真机触摸与连发停止行为未实际测试。

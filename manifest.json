@@ -2,7 +2,7 @@
   "upstream_repository": "https://github.com/Rakashazi/emu-ex-plus-alpha",
   "upstream_commit": "1c12fac5ce49badaadff2e2f210dcc30b89f4943",
   "package_id": "org.mdemu.cnsearch.turbo",
-  "status": "ABC top, turbo ABC labeled XYZ bottom, raised Start implemented; Android rebuild pending",
+  "status": "Turbo ABC touch layout and raised Start: full Android ARM64/ARMv7 build and APK integrity checks passed; device touch tests pending",
   "files": [
     {
       "path": "EmuFramework/include/emuframework/AppKeyCode.hh",
