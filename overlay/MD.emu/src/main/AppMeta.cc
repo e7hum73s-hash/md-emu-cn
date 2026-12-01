@@ -76,6 +76,17 @@ constexpr auto faceKeyInfo = makeArray<KeyInfo>
 
 constexpr auto turboFaceKeyInfo = turbo(faceKeyInfo);
 
+// Bottom-anchored layout: turbo A/B/C on the bottom, normal A/B/C above.
+constexpr auto touchFaceKeyInfo = makeArray<KeyInfo>
+(
+	turboFaceKeyInfo[0], turboFaceKeyInfo[1], turboFaceKeyInfo[2],
+	faceKeyInfo[0], faceKeyInfo[1], faceKeyInfo[2]
+);
+static_assert(touchFaceKeyInfo[0][0] == KeyCode(MdKey::A) && touchFaceKeyInfo[0].flags.turbo);
+static_assert(touchFaceKeyInfo[1][0] == KeyCode(MdKey::B) && touchFaceKeyInfo[1].flags.turbo);
+static_assert(touchFaceKeyInfo[2][0] == KeyCode(MdKey::C) && touchFaceKeyInfo[2].flags.turbo);
+static_assert(!touchFaceKeyInfo[3].flags.turbo && !touchFaceKeyInfo[4].flags.turbo && !touchFaceKeyInfo[5].flags.turbo);
+
 constexpr auto gpKeyInfo = concatToArrayNow<dpadKeyInfo, centerKeyInfo, faceKeyInfo, turboFaceKeyInfo>;
 constexpr auto gp2KeyInfo = transpose(gpKeyInfo, 1);
 constexpr auto gp3KeyInfo = transpose(gpKeyInfo, 2);
@@ -201,6 +212,17 @@ constexpr struct VirtualControllerAssets
 
 AssetDesc AppMeta::vControllerAssetDesc(KeyInfo key)
 {
+	// X/Y/Z labels identify the three touch turbo buttons.
+	if(key.flags.turbo)
+	{
+		switch(MdKey(key[0]))
+		{
+			case MdKey::A: return virtualControllerAssets.x;
+			case MdKey::B: return virtualControllerAssets.y;
+			case MdKey::C: return virtualControllerAssets.z;
+			default: break;
+		}
+	}
 	if(key[0] == 0)
 		return virtualControllerAssets.dpad;
 	switch(MdKey(key[0]))
@@ -222,7 +244,7 @@ SystemInputDeviceDesc AppMeta::inputDeviceDesc(int idx)
 	static constexpr std::array gamepadComponents
 	{
 		InputComponentDesc{"方向键", dpadKeyInfo, InputComponent::dPad, LB2DO},
-		InputComponentDesc{"面板按钮", faceKeyInfo, InputComponent::button, RB2DO, {.rowSize = 3}},
+		InputComponentDesc{"ABC／XYZ连发", touchFaceKeyInfo, InputComponent::button, RB2DO, {.rowSize = 3}},
 		InputComponentDesc{"模式", {&centerKeyInfo[0], 1}, InputComponent::button, LB2DO},
 		InputComponentDesc{"开始", {&centerKeyInfo[1], 1}, InputComponent::button, CB2DO},
 		InputComponentDesc{"模式／开始", centerKeyInfo, InputComponent::button, CB2DO, {.altConfig = true}},

@@ -1,8 +1,8 @@
 {
   "upstream_repository": "https://github.com/Rakashazi/emu-ex-plus-alpha",
   "upstream_commit": "1c12fac5ce49badaadff2e2f210dcc30b89f4943",
-  "package_id": "org.mdemu.cnsearch.sixbutton",
-  "status": "Six-button Android ARM64/ARMv7 build passed; APK integrity and resources checked; device layout tests pending",
+  "package_id": "org.mdemu.cnsearch.turbo",
+  "status": "ABC top, turbo ABC labeled XYZ bottom, raised Start implemented; Android rebuild pending",
   "files": [
     {
       "path": "EmuFramework/include/emuframework/AppKeyCode.hh",
@@ -232,12 +232,12 @@
     {
       "path": "MD.emu/metadata/conf.mk",
       "original_sha256": "a3f20aab098bcdd87c2acb60a8164c35926a00b39b1dcf546d9a1f0b1c6a44cc",
-      "modified_sha256": "5d366f319ab26a85b8a7a24f69dd7deb15797095e9873477c61c4f6389d5ce91"
+      "modified_sha256": "a3b8f4af007ffefb0db0c2e5e38ab7df9f7928bda171cb3350a827a11ab35b2e"
     },
     {
       "path": "MD.emu/src/main/AppMeta.cc",
       "original_sha256": "f7ab632590d4d42bd3a1e6bfe1c087af00ed9680a9fd7d2741ddfcb262c9544c",
-      "modified_sha256": "b6fb16e5fae1165475762293819150e57bf1e3aa5c45435e85ea236bc6545dc7"
+      "modified_sha256": "a14b065fac8c8c5e61339ce088de01e78d4deb0b697e895ef64675ff050e0a96"
     },
     {
       "path": "MD.emu/src/main/Cheats.cc",
@@ -267,7 +267,12 @@
     {
       "path": "MD.emu/src/main/system.ccm",
       "original_sha256": "99d9470078811f0a79c4f076bac2ed47e3b715d747f430f50ab81febcea5feec",
-      "modified_sha256": "5da77916ad0f60e5897722f879006e546a47cbba694bd42501e657ae5b6014e9"
+      "modified_sha256": "91e6cf38f23de59de090a7ae7a3979eb25d0147d0f18f67177d169e0b5e0ca21"
+    },
+    {
+      "path": "EmuFramework/src/vcontrols/VController.cc",
+      "original_sha256": "59059e38f84cae839fc18969d6a62c625dcc1a4233279c489de13721a3250feb",
+      "modified_sha256": "8fd7119ed8a6f2657a4de2e1d4a330c8be908def2e3e328376406a0459fc286f"
     }
   ]
 }

@@ -117,10 +117,8 @@ public:
 	{
 		.defaultValue = true
 	}> optionSmsFM;
-	Property<bool, CFGKEY_6_BTN_PAD,
-	{
-		.defaultValue = true
-	}> option6BtnPad;
+	// Six touch buttons use normal + turbo A/B/C; default to the classic 3-button pad.
+	Property<bool, CFGKEY_6_BTN_PAD> option6BtnPad;
 	Property<bool, CFGKEY_MULTITAP> optionMultiTap;
 	Property<int8_t, CFGKEY_INPUT_PORT_1,
 	{

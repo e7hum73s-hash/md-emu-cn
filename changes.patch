@@ -4171,18 +4171,36 @@
 @@ -1,8 +1,8 @@
  include $(EMUFRAMEWORK_PATH)/metadata/conf.mk
 -metadata_name = MD.emu
-+metadata_name = MD六键数值搜索中文版
++metadata_name = MD连发数值搜索中文版
  metadata_exec = mdemu
  metadata_pkgName = MdEmu
  metadata_supportedFileExtensions += smd md gen sms cue iso chd
 -metadata_id = com.explusalpha.MdEmu
-+metadata_id = org.mdemu.cnsearch.sixbutton
++metadata_id = org.mdemu.cnsearch.turbo
  metadata_vendor = Robert Broglia
  pnd_metadata_description = Sega Genesis/Mega Drive emulator using components from Genesis Plus and various other projects
 \ No newline at end of file
 --- a/MD.emu/src/main/AppMeta.cc
 +++ b/MD.emu/src/main/AppMeta.cc
-@@ -85,10 +85,10 @@
+@@ -76,6 +76,17 @@
+ 
+ constexpr auto turboFaceKeyInfo = turbo(faceKeyInfo);
+ 
++// Bottom-anchored layout: turbo A/B/C on the bottom, normal A/B/C above.
++constexpr auto touchFaceKeyInfo = makeArray<KeyInfo>
++(
++	turboFaceKeyInfo[0], turboFaceKeyInfo[1], turboFaceKeyInfo[2],
++	faceKeyInfo[0], faceKeyInfo[1], faceKeyInfo[2]
++);
++static_assert(touchFaceKeyInfo[0][0] == KeyCode(MdKey::A) && touchFaceKeyInfo[0].flags.turbo);
++static_assert(touchFaceKeyInfo[1][0] == KeyCode(MdKey::B) && touchFaceKeyInfo[1].flags.turbo);
++static_assert(touchFaceKeyInfo[2][0] == KeyCode(MdKey::C) && touchFaceKeyInfo[2].flags.turbo);
++static_assert(!touchFaceKeyInfo[3].flags.turbo && !touchFaceKeyInfo[4].flags.turbo && !touchFaceKeyInfo[5].flags.turbo);
++
+ constexpr auto gpKeyInfo = concatToArrayNow<dpadKeyInfo, centerKeyInfo, faceKeyInfo, turboFaceKeyInfo>;
+ constexpr auto gp2KeyInfo = transpose(gpKeyInfo, 1);
+ constexpr auto gp3KeyInfo = transpose(gpKeyInfo, 2);
+@@ -85,10 +96,10 @@
  {
  	static constexpr std::array categories
  	{
@@ -4197,7 +4215,7 @@
  	};
  	return categories;
  }
-@@ -97,12 +97,12 @@
+@@ -97,12 +108,12 @@
  {
  	switch(MdKey(c))
  	{
@@ -4216,7 +4234,25 @@
  		case MdKey::A: return "A";
  		case MdKey::B: return "B";
  		case MdKey::C: return "C";
-@@ -221,13 +221,13 @@
+@@ -201,6 +212,17 @@
+ 
+ AssetDesc AppMeta::vControllerAssetDesc(KeyInfo key)
+ {
++	// X/Y/Z labels identify the three touch turbo buttons.
++	if(key.flags.turbo)
++	{
++		switch(MdKey(key[0]))
++		{
++			case MdKey::A: return virtualControllerAssets.x;
++			case MdKey::B: return virtualControllerAssets.y;
++			case MdKey::C: return virtualControllerAssets.z;
++			default: break;
++		}
++	}
+ 	if(key[0] == 0)
+ 		return virtualControllerAssets.dpad;
+ 	switch(MdKey(key[0]))
+@@ -221,13 +243,13 @@
  {
  	static constexpr std::array gamepadComponents
  	{
@@ -4228,7 +4264,7 @@
 -	};
 -	static constexpr SystemInputDeviceDesc gamepadDesc{"Gamepad", gamepadComponents};
 +		InputComponentDesc{"方向键", dpadKeyInfo, InputComponent::dPad, LB2DO},
-+		InputComponentDesc{"面板按钮", faceKeyInfo, InputComponent::button, RB2DO, {.rowSize = 3}},
++		InputComponentDesc{"ABC／XYZ连发", touchFaceKeyInfo, InputComponent::button, RB2DO, {.rowSize = 3}},
 +		InputComponentDesc{"模式", {&centerKeyInfo[0], 1}, InputComponent::button, LB2DO},
 +		InputComponentDesc{"开始", {&centerKeyInfo[1], 1}, InputComponent::button, CB2DO},
 +		InputComponentDesc{"模式／开始", centerKeyInfo, InputComponent::button, CB2DO, {.altConfig = true}},
@@ -4982,15 +5018,22 @@
  	std::string cheatsDir;
  	int playerIdxMap[4]{};
  	int gunDevIdx{};
-@@ -114,7 +117,10 @@
+@@ -114,6 +117,7 @@
  	{
  		.defaultValue = true
  	}> optionSmsFM;
--	Property<bool, CFGKEY_6_BTN_PAD> option6BtnPad;
-+	Property<bool, CFGKEY_6_BTN_PAD,
-+	{
-+		.defaultValue = true
-+	}> option6BtnPad;
++	// Six touch buttons use normal + turbo A/B/C; default to the classic 3-button pad.
+ 	Property<bool, CFGKEY_6_BTN_PAD> option6BtnPad;
  	Property<bool, CFGKEY_MULTITAP> optionMultiTap;
  	Property<int8_t, CFGKEY_INPUT_PORT_1,
+--- a/EmuFramework/src/vcontrols/VController.cc
++++ b/EmuFramework/src/vcontrols/VController.cc
+@@ -871,7 +871,7 @@
+ 	const int yBottomPadding = xMMSizeToPixel(win, 3);
+ 	const int yBottom = (win.bounds().y2 - win.contentBounds().y2) + yBottomPadding;
+ 	VControllerElement *prevElem{};
+-	for(int leftY{yBottom}, centerY{}, rightY{yBottom}; auto &e : gpElements)
++	for(int leftY{yBottom}, centerY{yBottom + xMMSizeToPixel(win, 12)}, rightY{yBottom}; auto &e : gpElements)
  	{
+ 		const auto halfSize = e.realBounds().size() / 2;
+ 		if(e.layoutOrigin() == LB2DO || e.layoutOrigin() == RB2DO)
