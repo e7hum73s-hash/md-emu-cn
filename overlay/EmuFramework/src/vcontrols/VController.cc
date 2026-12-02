@@ -898,7 +898,7 @@ void VController::resetEmulatedDevicePositions(std::vector<VControllerElement> &
 		else if(e.layoutOrigin() == CB2DO)
 		{
 			e.layoutPos[0] = e.layoutPos[1] = {CB2DO, {0, -centerY - halfSize.y}};
-			centerY += e.realBounds().ySize();
+			centerY += e.realBounds().ySize() + xMMSizeToPixel(win, 3);
 		}
 	}
 }

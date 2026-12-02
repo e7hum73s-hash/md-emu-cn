@@ -1,8 +1,8 @@
 {
   "upstream_repository": "https://github.com/Rakashazi/emu-ex-plus-alpha",
   "upstream_commit": "1c12fac5ce49badaadff2e2f210dcc30b89f4943",
-  "package_id": "org.mdemu.cnsearch.turbo",
-  "status": "Turbo ABC touch layout and raised Start: full Android ARM64/ARMv7 build and APK integrity checks passed; device touch tests pending",
+  "package_id": "org.mdemu.cnsearch.nativepad",
+  "status": "Native independent six buttons and START+XYZ chord implemented; Android build pending",
   "files": [
     {
       "path": "EmuFramework/include/emuframework/AppKeyCode.hh",
@@ -232,12 +232,12 @@
     {
       "path": "MD.emu/metadata/conf.mk",
       "original_sha256": "a3f20aab098bcdd87c2acb60a8164c35926a00b39b1dcf546d9a1f0b1c6a44cc",
-      "modified_sha256": "a3b8f4af007ffefb0db0c2e5e38ab7df9f7928bda171cb3350a827a11ab35b2e"
+      "modified_sha256": "de318059f47260756dfb8d9afbfb7d69a721e17f148d169ec75637ebad085424"
     },
     {
       "path": "MD.emu/src/main/AppMeta.cc",
       "original_sha256": "f7ab632590d4d42bd3a1e6bfe1c087af00ed9680a9fd7d2741ddfcb262c9544c",
-      "modified_sha256": "a14b065fac8c8c5e61339ce088de01e78d4deb0b697e895ef64675ff050e0a96"
+      "modified_sha256": "4c144baf59512262f86c091dc8aab4e91e9bd8e92b620b2e0f570f1a7e23046b"
     },
     {
       "path": "MD.emu/src/main/Cheats.cc",
@@ -247,7 +247,7 @@
     {
       "path": "MD.emu/src/main/EmuMenuViews.cc",
       "original_sha256": "0f3ea7bcfd22494533300715eac8186567123f7df4f1f30989d273253afa1581",
-      "modified_sha256": "23dc506dea302f22d438b79100ba3807d0302094e333f03326b31dd1fa3f391e"
+      "modified_sha256": "a2bb7b59e9f04d81f3aef084e29bde64b890eaf04e6bf7d3ccf8b2e158bcec3c"
     },
     {
       "path": "MD.emu/src/main/Main.cc",
@@ -267,12 +267,22 @@
     {
       "path": "MD.emu/src/main/system.ccm",
       "original_sha256": "99d9470078811f0a79c4f076bac2ed47e3b715d747f430f50ab81febcea5feec",
-      "modified_sha256": "91e6cf38f23de59de090a7ae7a3979eb25d0147d0f18f67177d169e0b5e0ca21"
+      "modified_sha256": "8dd9261c8f95c9266fd9e5012ecc04ded912fd4934983a6c1521e1d0f61538bf"
     },
     {
       "path": "EmuFramework/src/vcontrols/VController.cc",
       "original_sha256": "59059e38f84cae839fc18969d6a62c625dcc1a4233279c489de13721a3250feb",
-      "modified_sha256": "8fd7119ed8a6f2657a4de2e1d4a330c8be908def2e3e328376406a0459fc286f"
+      "modified_sha256": "b0bcde16dbedd7ba29192c129d35cf2fb8125089766b81aabc66bb6193473eae"
+    },
+    {
+      "path": "MD.emu/src/main/input.cc",
+      "original_sha256": "04ad19eb815f7ccd9bfc3e75a5649a09402c18ac7bb0e535e394b25cd1db1433",
+      "modified_sha256": "bd2d5e64961931b0197824da23e936158aa5366c7476ac85e491b0fe9916d91c"
+    },
+    {
+      "path": "MD.emu/src/main/PadButtons.hh",
+      "original_sha256": null,
+      "modified_sha256": "4d899a4ce140df8e2f6adfe6a1f18c596b7de5ee48a031a0a7160307351310d4"
     }
   ]
 }

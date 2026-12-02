@@ -16,6 +16,7 @@
 module;
 #include "genplus-config.h"
 #include "RamSearch.hh"
+#include "PadButtons.hh"
 #include "system.h"
 #include "state.h"
 
@@ -45,6 +46,7 @@ export enum class MdKey: KeyCode
 	X = 11,
 	Y = 10,
 	Z = 9,
+	StartXYZ = MdPadButtons::comboCode,
 };
 
 using CheatCodeString = StaticString<11>;
@@ -105,6 +107,8 @@ export class MdSystem final: public EmuSystem
 {
 public:
 	MdRamSearch ramSearch;
+	bool inputFeedback = false;
+	MdPadButtons padButtons[4]{};
 	bool ramSearchAvailable() const;
 	std::string cheatsDir;
 	int playerIdxMap[4]{};
@@ -117,8 +121,11 @@ public:
 	{
 		.defaultValue = true
 	}> optionSmsFM;
-	// Six touch buttons use normal + turbo A/B/C; default to the classic 3-button pad.
-	Property<bool, CFGKEY_6_BTN_PAD> option6BtnPad;
+	// Native XYZ require a six-button controller.
+	Property<bool, CFGKEY_6_BTN_PAD,
+	{
+		.defaultValue = true
+	}> option6BtnPad;
 	Property<bool, CFGKEY_MULTITAP> optionMultiTap;
 	Property<int8_t, CFGKEY_INPUT_PORT_1,
 	{

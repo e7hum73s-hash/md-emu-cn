@@ -13,7 +13,9 @@ if [ ! -d "$source_dir/.git" ]; then
   git -C "$source_dir" checkout --detach FETCH_HEAD
 fi
 python3 "$package_dir/apply.py" "$source_dir"
+python3 "$package_dir/assets/build-controller-overlay.py" "$source_dir/MD.emu/res/overlays/gpOverlay.png"
 bash "$package_dir/tests/run.sh"
+bash "$package_dir/tests/native-pad/run.sh" "$source_dir"
 export IMAGINE_PATH="$source_dir/imagine"
 export EMUFRAMEWORK_PATH="$source_dir/EmuFramework"
 export IMAGINE_SDK_PATH="$package_dir/build/imagine-sdk"

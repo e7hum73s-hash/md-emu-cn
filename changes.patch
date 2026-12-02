@@ -4171,35 +4171,37 @@
 @@ -1,8 +1,8 @@
  include $(EMUFRAMEWORK_PATH)/metadata/conf.mk
 -metadata_name = MD.emu
-+metadata_name = MD连发数值搜索中文版
++metadata_name = MD原生六键数值搜索中文版
  metadata_exec = mdemu
  metadata_pkgName = MdEmu
  metadata_supportedFileExtensions += smd md gen sms cue iso chd
 -metadata_id = com.explusalpha.MdEmu
-+metadata_id = org.mdemu.cnsearch.turbo
++metadata_id = org.mdemu.cnsearch.nativepad
  metadata_vendor = Robert Broglia
  pnd_metadata_description = Sega Genesis/Mega Drive emulator using components from Genesis Plus and various other projects
 \ No newline at end of file
 --- a/MD.emu/src/main/AppMeta.cc
 +++ b/MD.emu/src/main/AppMeta.cc
-@@ -76,6 +76,17 @@
+@@ -76,7 +76,18 @@
  
  constexpr auto turboFaceKeyInfo = turbo(faceKeyInfo);
  
-+// Bottom-anchored layout: turbo A/B/C on the bottom, normal A/B/C above.
+-constexpr auto gpKeyInfo = concatToArrayNow<dpadKeyInfo, centerKeyInfo, faceKeyInfo, turboFaceKeyInfo>;
++// Bottom-anchored layout: native XYZ on the bottom, normal ABC above.
 +constexpr auto touchFaceKeyInfo = makeArray<KeyInfo>
 +(
-+	turboFaceKeyInfo[0], turboFaceKeyInfo[1], turboFaceKeyInfo[2],
++	faceKeyInfo[3], faceKeyInfo[4], faceKeyInfo[5],
 +	faceKeyInfo[0], faceKeyInfo[1], faceKeyInfo[2]
 +);
-+static_assert(touchFaceKeyInfo[0][0] == KeyCode(MdKey::A) && touchFaceKeyInfo[0].flags.turbo);
-+static_assert(touchFaceKeyInfo[1][0] == KeyCode(MdKey::B) && touchFaceKeyInfo[1].flags.turbo);
-+static_assert(touchFaceKeyInfo[2][0] == KeyCode(MdKey::C) && touchFaceKeyInfo[2].flags.turbo);
-+static_assert(!touchFaceKeyInfo[3].flags.turbo && !touchFaceKeyInfo[4].flags.turbo && !touchFaceKeyInfo[5].flags.turbo);
++static_assert(touchFaceKeyInfo[0][0] == KeyCode(MdKey::X) && !touchFaceKeyInfo[0].flags.turbo);
++static_assert(touchFaceKeyInfo[1][0] == KeyCode(MdKey::Y) && !touchFaceKeyInfo[1].flags.turbo);
++static_assert(touchFaceKeyInfo[2][0] == KeyCode(MdKey::Z) && !touchFaceKeyInfo[2].flags.turbo);
 +
- constexpr auto gpKeyInfo = concatToArrayNow<dpadKeyInfo, centerKeyInfo, faceKeyInfo, turboFaceKeyInfo>;
++constexpr auto comboKeyInfo = makeArray<KeyInfo>(MdKey::StartXYZ);
++constexpr auto gpKeyInfo = concatToArrayNow<dpadKeyInfo, centerKeyInfo, faceKeyInfo, turboFaceKeyInfo, comboKeyInfo>;
  constexpr auto gp2KeyInfo = transpose(gpKeyInfo, 1);
  constexpr auto gp3KeyInfo = transpose(gpKeyInfo, 2);
+ constexpr auto gp4KeyInfo = transpose(gpKeyInfo, 3);
 @@ -85,10 +96,10 @@
  {
  	static constexpr std::array categories
@@ -4215,7 +4217,7 @@
  	};
  	return categories;
  }
-@@ -97,12 +108,12 @@
+@@ -97,12 +108,13 @@
  {
  	switch(MdKey(c))
  	{
@@ -4231,28 +4233,27 @@
 +		case MdKey::Left: return "左";
 +		case MdKey::Mode: return "模式";
 +		case MdKey::Start: return "开始";
++		case MdKey::StartXYZ: return "START+XYZ（四键同时）";
  		case MdKey::A: return "A";
  		case MdKey::B: return "B";
  		case MdKey::C: return "C";
-@@ -201,6 +212,17 @@
+@@ -196,6 +208,7 @@
+ 	mode{AssetFileID::gamepadOverlay,  gpImageCoords({{0, 6}, {2, 1}}), {1, 2}},
+ 	start{AssetFileID::gamepadOverlay, gpImageCoords({{0, 7}, {2, 1}}), {1, 2}},
  
- AssetDesc AppMeta::vControllerAssetDesc(KeyInfo key)
- {
-+	// X/Y/Z labels identify the three touch turbo buttons.
-+	if(key.flags.turbo)
-+	{
-+		switch(MdKey(key[0]))
-+		{
-+			case MdKey::A: return virtualControllerAssets.x;
-+			case MdKey::B: return virtualControllerAssets.y;
-+			case MdKey::C: return virtualControllerAssets.z;
-+			default: break;
-+		}
-+	}
- 	if(key[0] == 0)
- 		return virtualControllerAssets.dpad;
- 	switch(MdKey(key[0]))
-@@ -221,13 +243,13 @@
++	combo{AssetFileID::gamepadOverlay, gpImageCoords({{6, 6}, {2, 2}})},
+ 	blank{AssetFileID::gamepadOverlay, gpImageCoords({{4, 4}, {2, 2}})};
+ } virtualControllerAssets;
+ 
+@@ -213,6 +226,7 @@
+ 		case MdKey::Z: return virtualControllerAssets.z;
+ 		case MdKey::Mode: return virtualControllerAssets.mode;
+ 		case MdKey::Start: return virtualControllerAssets.start;
++		case MdKey::StartXYZ: return virtualControllerAssets.combo;
+ 		default: return virtualControllerAssets.blank;
+ 	}
+ }
+@@ -221,13 +235,14 @@
  {
  	static constexpr std::array gamepadComponents
  	{
@@ -4264,9 +4265,10 @@
 -	};
 -	static constexpr SystemInputDeviceDesc gamepadDesc{"Gamepad", gamepadComponents};
 +		InputComponentDesc{"方向键", dpadKeyInfo, InputComponent::dPad, LB2DO},
-+		InputComponentDesc{"ABC／XYZ连发", touchFaceKeyInfo, InputComponent::button, RB2DO, {.rowSize = 3}},
++		InputComponentDesc{"ABC／XYZ原生六键", touchFaceKeyInfo, InputComponent::button, RB2DO, {.rowSize = 3}},
 +		InputComponentDesc{"模式", {&centerKeyInfo[0], 1}, InputComponent::button, LB2DO},
 +		InputComponentDesc{"开始", {&centerKeyInfo[1], 1}, InputComponent::button, CB2DO},
++		InputComponentDesc{"START+XYZ组合键", comboKeyInfo, InputComponent::button, CB2DO},
 +		InputComponentDesc{"模式／开始", centerKeyInfo, InputComponent::button, CB2DO, {.altConfig = true}},
 +	};
 +	static constexpr SystemInputDeviceDesc gamepadDesc{"手柄", gamepadComponents};
@@ -4335,8 +4337,20 @@
  		(bool)system().option6BtnPad,
  		[this](BoolMenuItem &item, View &, Input::Event e)
  		{
-@@ -45,7 +49,7 @@
+@@ -43,9 +47,19 @@
+ 		}
+ 	};
  
++	BoolMenuItem inputFeedback
++	{
++		"按键反馈（检查触摸）", attachParams(),
++		system().inputFeedback,
++		[this](BoolMenuItem &item, View &, Input::Event)
++		{
++			system().inputFeedback = item.flipBoolValue(*this);
++		}
++	};
++
  	BoolMenuItem multitap
  	{
 -		"4-Player Adapter", attachParams(),
@@ -4344,7 +4358,7 @@
  		(bool)system().optionMultiTap,
  		[this](BoolMenuItem &item, View &, Input::Event e)
  		{
-@@ -61,20 +65,20 @@
+@@ -61,20 +75,20 @@
  			case SYSTEM_MENACER: return "Menacer";
  			case SYSTEM_JUSTIFIER: return "Justifier";
  		}
@@ -4369,7 +4383,7 @@
  		MenuId{system().mdInputPortDev[1]},
  		inputPortsItem,
  		{
-@@ -99,14 +103,14 @@
+@@ -99,14 +113,14 @@
  
  	TextMenuItem videoSystemItem[3]
  	{
@@ -4386,7 +4400,7 @@
  		system().optionVideoSystem.value(),
  		videoSystemItem,
  		{
-@@ -131,15 +135,15 @@
+@@ -131,15 +145,15 @@
  
  	TextMenuItem regionItem[4]
  	{
@@ -4407,7 +4421,7 @@
  		std::min((int)config.region_detect, 4),
  		regionItem,
  		{
-@@ -151,9 +155,9 @@
+@@ -151,9 +165,9 @@
  					{
  						switch(region)
  						{
@@ -4420,7 +4434,14 @@
  						}
  					};
  					t.resetString(regionStr(region_code));
-@@ -177,7 +181,7 @@
+@@ -171,13 +185,13 @@
+ 		app().promptSystemReloadDueToSetOption(attachParams(), e);
+ 	}
+ 
+-	StaticArrayList<MenuItem*, 5> item;
++	StaticArrayList<MenuItem*, 6> item;
+ 
+ public:
  	ConsoleOptionView(ViewAttachParams attach):
  		TableView
  		{
@@ -4429,7 +4450,15 @@
  			attach,
  			item
  		}
-@@ -196,9 +200,20 @@
+@@ -186,6 +200,7 @@
+ 		{
+ 			item.emplace_back(&inputPorts);
+ 			item.emplace_back(&sixButtonPad);
++			item.emplace_back(&inputFeedback);
+ 			item.emplace_back(&multitap);
+ 		}
+ 		item.emplace_back(&videoSystem);
+@@ -196,9 +211,20 @@
  class CustomSystemActionsView : public SystemActionsView
  {
  private:
@@ -4451,7 +4480,7 @@
  		[this](TextMenuItem &, View &, Input::Event e)
  		{
  			if(system().hasContent())
-@@ -211,6 +226,7 @@
+@@ -211,6 +237,7 @@
  public:
  	CustomSystemActionsView(ViewAttachParams attach): SystemActionsView{attach, true}
  	{
@@ -4459,7 +4488,7 @@
  		item.emplace_back(&options);
  		loadStandardItems();
  	}
-@@ -222,7 +238,7 @@
+@@ -222,7 +249,7 @@
  
  	BoolMenuItem smsFM
  	{
@@ -4468,7 +4497,7 @@
  		(bool)system().optionSmsFM,
  		[this](BoolMenuItem &item, View &, Input::Event e)
  		{
-@@ -246,14 +262,14 @@
+@@ -246,14 +273,14 @@
  
  	BoolMenuItem bigEndianSram
  	{
@@ -4487,7 +4516,7 @@
  				YesNoAlertView::Delegates{.onYes = [this]{ system().optionBigEndianSram = bigEndianSram.flipBoolValue(*this); }}), e);
  		}
  	};
-@@ -276,7 +292,7 @@
+@@ -276,7 +303,7 @@
  		cheatsMenuName(appContext(), system().cheatsDir), attachParams(),
  		[this](const Input::Event &e)
  		{
@@ -4496,7 +4525,7 @@
  				[this](CStringView path)
  				{
  					logMsg("set cheats path:%s", path.data());
-@@ -289,9 +305,9 @@
+@@ -289,9 +316,9 @@
  	#ifndef NO_SCD
  	static constexpr std::string_view biosHeadingStr[3]
  	{
@@ -4509,7 +4538,7 @@
  	};
  
  	static int8_t regionCodeToIdx(uint8_t region)
-@@ -361,14 +377,14 @@
+@@ -361,14 +388,14 @@
  
  static auto codePromptString()
  {
@@ -4528,7 +4557,7 @@
  }
  
  class EditCheatView : public BaseEditCheatView
-@@ -377,14 +393,14 @@
+@@ -377,14 +404,14 @@
  	EditCheatView(ViewAttachParams attach, Cheat& cheat, BaseEditCheatsView& editCheatsView):
  		BaseEditCheatView
  		{
@@ -4545,7 +4574,7 @@
  			[this](const Input::Event& e) { addNewCheatCode(codePromptString(), e); }
  		}
  	{
-@@ -396,7 +412,7 @@
+@@ -396,7 +423,7 @@
  		codes.clear();
  		for(auto& c: cheatPtr->codes)
  		{
@@ -4554,7 +4583,7 @@
  			{
  				pushAndShowNewCollectValueInputView<const char*, ScanValueMode::AllowBlank>(attachParams(), e, editCodePromptString(), c.text,
  					[this, &c](CollectTextInputView&, auto str) { return modifyCheatCode(c, {str}); });
-@@ -442,7 +458,7 @@
+@@ -442,7 +469,7 @@
  		},
  		addCode
  		{
@@ -5001,31 +5030,47 @@
 +};
 --- a/MD.emu/src/main/system.ccm
 +++ b/MD.emu/src/main/system.ccm
-@@ -15,6 +15,7 @@
+@@ -15,6 +15,8 @@
  
  module;
  #include "genplus-config.h"
 +#include "RamSearch.hh"
++#include "PadButtons.hh"
  #include "system.h"
  #include "state.h"
  
-@@ -103,6 +104,8 @@
+@@ -44,6 +46,7 @@
+ 	X = 11,
+ 	Y = 10,
+ 	Z = 9,
++	StartXYZ = MdPadButtons::comboCode,
+ };
+ 
+ using CheatCodeString = StaticString<11>;
+@@ -103,6 +106,10 @@
  export class MdSystem final: public EmuSystem
  {
  public:
 +	MdRamSearch ramSearch;
++	bool inputFeedback = false;
++	MdPadButtons padButtons[4]{};
 +	bool ramSearchAvailable() const;
  	std::string cheatsDir;
  	int playerIdxMap[4]{};
  	int gunDevIdx{};
-@@ -114,6 +117,7 @@
+@@ -114,7 +121,11 @@
  	{
  		.defaultValue = true
  	}> optionSmsFM;
-+	// Six touch buttons use normal + turbo A/B/C; default to the classic 3-button pad.
- 	Property<bool, CFGKEY_6_BTN_PAD> option6BtnPad;
+-	Property<bool, CFGKEY_6_BTN_PAD> option6BtnPad;
++	// Native XYZ require a six-button controller.
++	Property<bool, CFGKEY_6_BTN_PAD,
++	{
++		.defaultValue = true
++	}> option6BtnPad;
  	Property<bool, CFGKEY_MULTITAP> optionMultiTap;
  	Property<int8_t, CFGKEY_INPUT_PORT_1,
+ 	{
 --- a/EmuFramework/src/vcontrols/VController.cc
 +++ b/EmuFramework/src/vcontrols/VController.cc
 @@ -871,7 +871,7 @@
@@ -5037,3 +5082,98 @@
  	{
  		const auto halfSize = e.realBounds().size() / 2;
  		if(e.layoutOrigin() == LB2DO || e.layoutOrigin() == RB2DO)
+@@ -898,7 +898,7 @@
+ 		else if(e.layoutOrigin() == CB2DO)
+ 		{
+ 			e.layoutPos[0] = e.layoutPos[1] = {CB2DO, {0, -centerY - halfSize.y}};
+-			centerY += e.realBounds().ySize();
++			centerY += e.realBounds().ySize() + xMMSizeToPixel(win, 3);
+ 		}
+ 	}
+ }
+--- a/MD.emu/src/main/input.cc
++++ b/MD.emu/src/main/input.cc
+@@ -15,6 +15,7 @@
+ 
+ module;
+ #include "genplus-config.h"
++#include "PadButtons.hh"
+ #include "input.h"
+ #include "system.h"
+ #include "loadrom.h"
+@@ -26,10 +27,10 @@
+ namespace EmuEx
+ {
+ 
+-constexpr std::array m3MissingCodes{KeyCode(MdKey::Mode), KeyCode(MdKey::A), KeyCode(MdKey::X), KeyCode(MdKey::Y), KeyCode(MdKey::Z)};
+-constexpr std::array md6BtnExtraCodes{KeyCode(MdKey::Mode), KeyCode(MdKey::X), KeyCode(MdKey::Y), KeyCode(MdKey::Z)};
+-
+-void MdSystem::handleInputAction(EmuApp *, InputAction a)
++constexpr std::array m3MissingCodes{KeyCode(MdKey::Mode), KeyCode(MdKey::A), KeyCode(MdKey::X), KeyCode(MdKey::Y), KeyCode(MdKey::Z), KeyCode(MdKey::StartXYZ)};
++constexpr std::array md6BtnExtraCodes{KeyCode(MdKey::Mode), KeyCode(MdKey::X), KeyCode(MdKey::Y), KeyCode(MdKey::Z), KeyCode(MdKey::StartXYZ)};
++
++void MdSystem::handleInputAction(EmuApp *app, InputAction a)
+ {
+ 	auto player = a.flags.deviceId;
+ 	auto key = MdKey(a.code);
+@@ -39,7 +40,27 @@
+ 		player = 1;
+ 	}
+ 	uint16 &padData = input.pad[playerIdxMap[player]];
+-	padData = setOrClearBits(padData, bit(a.code - 1), a.isPushed());
++	const auto merged = padButtons[player].update(a.code, a.isPushed());
++	const auto affected = key == MdKey::StartXYZ ? MdPadButtons::comboMask : uint16(bit(a.code - 1));
++	padData = (padData & ~affected) | (merged & affected);
++	if(app && inputFeedback && a.isPushed())
++	{
++		const char *label = nullptr;
++		switch(key)
++		{
++			case MdKey::A: label = "A"; break;
++			case MdKey::B: label = "B"; break;
++			case MdKey::C: label = "C"; break;
++			case MdKey::X: label = "X"; break;
++			case MdKey::Y: label = "Y"; break;
++			case MdKey::Z: label = "Z"; break;
++			case MdKey::Start: label = "START"; break;
++			case MdKey::StartXYZ: label = "START+XYZ"; break;
++			default: break;
++		}
++		if(label) app->postMessage(1, false, std::format("收到 {} · {}键手柄", label,
++			input.dev[playerIdxMap[player]] == DEVICE_PAD6B ? 6 : 3));
++	}
+ }
+ 
+ static void updateGunPos(WindowRect gameRect, const Input::MotionEvent &e, int idx)
+@@ -87,6 +108,7 @@
+ void MdSystem::clearInputBuffers()
+ {
+ 	fill(input.pad);
++	for(auto &buttons : padButtons) buttons = {};
+ 	for(auto &analog : input.analog)
+ 	{
+ 		fill(analog);
+--- /dev/null
++++ b/MD.emu/src/main/PadButtons.hh
+@@ -0,0 +1,21 @@
++#pragma once
++#include <cstdint>
++// Merge the dedicated four-key chord with independent buttons. Releasing either
++// source must not cancel a key that is still held by the other source.
++struct MdPadButtons
++{
++ static constexpr unsigned comboCode = 13;
++ static constexpr std::uint16_t comboMask = 0x0780; // START | X | Y | Z
++ std::uint16_t individual{};
++ bool combo{};
++ constexpr std::uint16_t update(unsigned code, bool pushed)
++ {
++  if(code == comboCode) combo = pushed;
++  else if(code >= 1 && code <= 12)
++  {
++   auto mask = std::uint16_t(1u << (code - 1));
++   individual = pushed ? individual | mask : individual & ~mask;
++  }
++  return individual | (combo ? comboMask : 0);
++ }
++};

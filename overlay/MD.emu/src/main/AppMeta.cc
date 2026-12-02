@@ -76,18 +76,18 @@ constexpr auto faceKeyInfo = makeArray<KeyInfo>
 
 constexpr auto turboFaceKeyInfo = turbo(faceKeyInfo);
 
-// Bottom-anchored layout: turbo A/B/C on the bottom, normal A/B/C above.
+// Bottom-anchored layout: native XYZ on the bottom, normal ABC above.
 constexpr auto touchFaceKeyInfo = makeArray<KeyInfo>
 (
-	turboFaceKeyInfo[0], turboFaceKeyInfo[1], turboFaceKeyInfo[2],
+	faceKeyInfo[3], faceKeyInfo[4], faceKeyInfo[5],
 	faceKeyInfo[0], faceKeyInfo[1], faceKeyInfo[2]
 );
-static_assert(touchFaceKeyInfo[0][0] == KeyCode(MdKey::A) && touchFaceKeyInfo[0].flags.turbo);
-static_assert(touchFaceKeyInfo[1][0] == KeyCode(MdKey::B) && touchFaceKeyInfo[1].flags.turbo);
-static_assert(touchFaceKeyInfo[2][0] == KeyCode(MdKey::C) && touchFaceKeyInfo[2].flags.turbo);
-static_assert(!touchFaceKeyInfo[3].flags.turbo && !touchFaceKeyInfo[4].flags.turbo && !touchFaceKeyInfo[5].flags.turbo);
+static_assert(touchFaceKeyInfo[0][0] == KeyCode(MdKey::X) && !touchFaceKeyInfo[0].flags.turbo);
+static_assert(touchFaceKeyInfo[1][0] == KeyCode(MdKey::Y) && !touchFaceKeyInfo[1].flags.turbo);
+static_assert(touchFaceKeyInfo[2][0] == KeyCode(MdKey::Z) && !touchFaceKeyInfo[2].flags.turbo);
 
-constexpr auto gpKeyInfo = concatToArrayNow<dpadKeyInfo, centerKeyInfo, faceKeyInfo, turboFaceKeyInfo>;
+constexpr auto comboKeyInfo = makeArray<KeyInfo>(MdKey::StartXYZ);
+constexpr auto gpKeyInfo = concatToArrayNow<dpadKeyInfo, centerKeyInfo, faceKeyInfo, turboFaceKeyInfo, comboKeyInfo>;
 constexpr auto gp2KeyInfo = transpose(gpKeyInfo, 1);
 constexpr auto gp3KeyInfo = transpose(gpKeyInfo, 2);
 constexpr auto gp4KeyInfo = transpose(gpKeyInfo, 3);
@@ -114,6 +114,7 @@ std::string_view AppMeta::systemKeyCodeToString(KeyCode c)
 		case MdKey::Left: return "左";
 		case MdKey::Mode: return "模式";
 		case MdKey::Start: return "开始";
+		case MdKey::StartXYZ: return "START+XYZ（四键同时）";
 		case MdKey::A: return "A";
 		case MdKey::B: return "B";
 		case MdKey::C: return "C";
@@ -207,22 +208,12 @@ constexpr struct VirtualControllerAssets
 	mode{AssetFileID::gamepadOverlay,  gpImageCoords({{0, 6}, {2, 1}}), {1, 2}},
 	start{AssetFileID::gamepadOverlay, gpImageCoords({{0, 7}, {2, 1}}), {1, 2}},
 
+	combo{AssetFileID::gamepadOverlay, gpImageCoords({{6, 6}, {2, 2}})},
 	blank{AssetFileID::gamepadOverlay, gpImageCoords({{4, 4}, {2, 2}})};
 } virtualControllerAssets;
 
 AssetDesc AppMeta::vControllerAssetDesc(KeyInfo key)
 {
-	// X/Y/Z labels identify the three touch turbo buttons.
-	if(key.flags.turbo)
-	{
-		switch(MdKey(key[0]))
-		{
-			case MdKey::A: return virtualControllerAssets.x;
-			case MdKey::B: return virtualControllerAssets.y;
-			case MdKey::C: return virtualControllerAssets.z;
-			default: break;
-		}
-	}
 	if(key[0] == 0)
 		return virtualControllerAssets.dpad;
 	switch(MdKey(key[0]))
@@ -235,6 +226,7 @@ AssetDesc AppMeta::vControllerAssetDesc(KeyInfo key)
 		case MdKey::Z: return virtualControllerAssets.z;
 		case MdKey::Mode: return virtualControllerAssets.mode;
 		case MdKey::Start: return virtualControllerAssets.start;
+		case MdKey::StartXYZ: return virtualControllerAssets.combo;
 		default: return virtualControllerAssets.blank;
 	}
 }
@@ -244,9 +236,10 @@ SystemInputDeviceDesc AppMeta::inputDeviceDesc(int idx)
 	static constexpr std::array gamepadComponents
 	{
 		InputComponentDesc{"方向键", dpadKeyInfo, InputComponent::dPad, LB2DO},
-		InputComponentDesc{"ABC／XYZ连发", touchFaceKeyInfo, InputComponent::button, RB2DO, {.rowSize = 3}},
+		InputComponentDesc{"ABC／XYZ原生六键", touchFaceKeyInfo, InputComponent::button, RB2DO, {.rowSize = 3}},
 		InputComponentDesc{"模式", {&centerKeyInfo[0], 1}, InputComponent::button, LB2DO},
 		InputComponentDesc{"开始", {&centerKeyInfo[1], 1}, InputComponent::button, CB2DO},
+		InputComponentDesc{"START+XYZ组合键", comboKeyInfo, InputComponent::button, CB2DO},
 		InputComponentDesc{"模式／开始", centerKeyInfo, InputComponent::button, CB2DO, {.altConfig = true}},
 	};
 	static constexpr SystemInputDeviceDesc gamepadDesc{"手柄", gamepadComponents};

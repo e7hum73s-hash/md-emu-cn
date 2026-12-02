@@ -47,6 +47,16 @@ class ConsoleOptionView : public TableView, public MainAppHelper
 		}
 	};
 
+	BoolMenuItem inputFeedback
+	{
+		"按键反馈（检查触摸）", attachParams(),
+		system().inputFeedback,
+		[this](BoolMenuItem &item, View &, Input::Event)
+		{
+			system().inputFeedback = item.flipBoolValue(*this);
+		}
+	};
+
 	BoolMenuItem multitap
 	{
 		"四人游戏适配器", attachParams(),
@@ -175,7 +185,7 @@ class ConsoleOptionView : public TableView, public MainAppHelper
 		app().promptSystemReloadDueToSetOption(attachParams(), e);
 	}
 
-	StaticArrayList<MenuItem*, 5> item;
+	StaticArrayList<MenuItem*, 6> item;
 
 public:
 	ConsoleOptionView(ViewAttachParams attach):
@@ -190,6 +200,7 @@ public:
 		{
 			item.emplace_back(&inputPorts);
 			item.emplace_back(&sixButtonPad);
+			item.emplace_back(&inputFeedback);
 			item.emplace_back(&multitap);
 		}
 		item.emplace_back(&videoSystem);
