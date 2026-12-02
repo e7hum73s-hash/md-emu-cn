@@ -1,4 +1,4 @@
-连发更新：上排普通 ABC，下排 XYZ 分别连发 ABC，START 上移约 12 mm。
+原生六键与组合键更新：上排 ABC，下排原生独立 XYZ，START 上移；START 上方增加同时按下 START+X+Y+Z 的组合键。按住保持，松开释放。
 本版独立安装，与旧版并存，存档需手动导入。
 
 MD 数值搜索中文版 — 已生成 APK
@@ -6,10 +6,11 @@ MD 数值搜索中文版 — 已生成 APK
 状态
 GitHub Actions 完整 Android 编译、链接和打包成功，产物约 2.85 MiB，包含 ARM64 与 ARMv7。
 源码补丁测试、C++ 搜索核心测试、APK 与下载文件校验均通过。
-已确认独立包名、中文应用名资源、搜索界面文字和 ARM64 16 KB 内存页对齐。
+已确认独立包名、中文应用名资源、搜索界面文字、START+XYZ 图标和 ARM64 16 KB 内存页对齐；全部 56 个源码文件与对应源码包一致。
+真实 MD 手柄协议的原生 XYZ、START+XYZ 同时按下、释放、交叠按住和三键对照测试通过。
 尚未验证手机实际安装、中文显示、触摸操作、折叠屏或 vivo 游戏运行效果。
-下载：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46659543311/artifacts/15495766139
-构建记录：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46659543311
+下载：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46899178402/artifacts/15615960735
+构建记录：https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46899178402
 
 已实现的源码功能
 1. 游戏操作菜单新增“数值搜索与修改”。
@@ -27,7 +28,7 @@ SMS、Sega CD、浮点数、加密数值、BCD 编码及额外芯片内存不在
 数值搜索与锁定只保存在当前会话，退出后不自动保存；原有金手指功能保留。
 已启用的原有金手指可能覆盖同一地址，请避免冲突。
 全中文目标为应用自有界面；游戏内容、文件名、设备名称、系统文件选择器及技术标准名称不会被翻译。
-独立包名 org.mdemu.cnsearch.turbo，应用名“MD连发数值搜索中文版”，便于与原版并存。
+独立包名 org.mdemu.cnsearch.nativepad，应用名“MD原生六键数值搜索中文版”，便于与原版并存。
 原版存档不会自动导入，后续测试前请从原版导出备份。
 
 试用操作
@@ -44,7 +45,8 @@ zh-CN.json             中文词条表（源码已经应用翻译）
 translation-report.json 词条应用记录
 apply.py               校验并应用源码；拒绝错误版本及覆盖用户修改
 changes.patch          便于审查的统一差异文件
-tests/                 原生 C++ 搜索核心测试
+tests/                 搜索核心、MD 六键协议及组合键交叠释放测试
+assets/                可复现的组合键图标生成脚本
 build-linux.sh         Linux 上的完整 APK 构建脚本
 .github/workflows/build.yml  GitHub Actions 构建流程
 VALIDATION.txt         已执行检查与未执行检查

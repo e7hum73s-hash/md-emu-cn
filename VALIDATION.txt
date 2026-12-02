@@ -47,3 +47,12 @@ APK SHA-256 72cc5b25246904b8541ec3ca5c8e28a1c88885d764edde54ae59da98d7df093e
 构建 https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46659543311
 APK SHA-256 9be6148369033e3712204c99f131537522448f1194647bacfd1f3d63466e879b
 真机触摸与连发停止行为未实际测试。
+
+2026-12-02 原生六键与 START+XYZ 组合键版：
+完整 ARM64/ARMv7 构建成功；56 个源码文件与对应源码包哈希一致。
+真实 gamepad.cc 验证原生 XYZ、START+XYZ 同时按下和释放、独立按键与组合键的交叠保持，以及三键协议对照。Windows 和 Linux 测试通过。
+APK 内组合键图标与生成资源一致；包名 org.mdemu.cnsearch.nativepad；APK ZIP、SHA-256、中文资源及 ARM64 16 KB 对齐检查通过。
+源码提交 54e72b788a82cd0a52a5e7265d44aa8daea727d3
+构建 https://github.com/e7hum73s-hash/md-emu-cn/actions/runs/46899178402
+APK SHA-256 e223d64c91d75723c6bdfb33021bdd4433b9ac6b216b9daa2fdbf11061d0dfa8
+尚未进行 vivo 真机安装、实际触摸及折叠屏布局测试。
